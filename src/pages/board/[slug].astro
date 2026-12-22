@@ -7,7 +7,7 @@ import ProfileSection from "../../components/ProfileSection.astro";
 import DirectoryRow from "../../components/DirectoryRow.astro";
 import orcidSvg from "../../assets/brand/orcid.svg?raw";
 import clarivateSvg from "../../assets/brand/clarivate.svg?raw";
-import { getFeatured, journalsOf, journalRolesOf, type Scholar } from "../../lib/scholars";
+import { getFeatured, journalsOf, journalRolesOf, type Scholar, sentenceCase } from "../../lib/scholars";
 
 export async function getStaticPaths() {
   const all = await getFeatured(Infinity);
@@ -29,7 +29,7 @@ const { Content } = await render(scholar);
 const journals = journalsOf(scholar);
 const anchors = [
   { id: "biography", title: "Biography" },
-  ...d.sections.map((sec, i) => ({ id: `section-${i + 1}`, title: sec.title ?? "Areas of Expertise" })),
+  ...d.sections.map((sec, i) => ({ id: `section-${i + 1}`, title: sentenceCase(sec.title ?? "Areas of expertise") })),
 ];
 const roles = journalRolesOf(scholar);
 const idShort = (label: string) => (label === "Web of Science ResearcherID" ? "Web of Science" : label.replace(/ Profile$/, ""));

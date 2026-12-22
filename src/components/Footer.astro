@@ -15,7 +15,7 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
       <form class="form search" action="/directory" method="get" role="search">
         <div class="field field--full">
           <label for="close-q">Name, institution or field</label>
-          <input id="close-q" name="q" type="search" autocomplete="off" />
+          <input id="close-q" name="q" type="search" autocomplete="off" placeholder="e.g. Public Health, Kookmin University" />
         </div>
         <div class="btn-row"><button class="btn btn--primary btn--xl" type="submit">Search the board<Fragment set:html={arrow} /></button></div>
       </form>
@@ -23,13 +23,13 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="/"><img src="/img/logo-light.png" alt="" width="54" height="40" /><span>Editorial Directory</span></a>
+          <a class="nav__logo" href="/"><img src="/img/logo-light.png" alt="" width="66" height="48" /><span>Editorial Directory</span></a>
           <p class="footer__lede">The editorial network of Panorama Scholarly Group, Hong Kong.</p>
         </div>
         <div class="span-2 start-7 footer__col">
           <h3>Directory</h3>
           <ul>
-            <li><a href="/directory">Board</a></li>
+            <li><a href="/directory">Editorial board</a></li>
             <li><a href="/about">About</a></li>
             <li><a href="/edit">Sign in</a></li>
           </ul>

@@ -56,7 +56,10 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
   moments
 >
   <section class="hero hero--photo" data-enter data-calm="left" aria-labelledby="hero-h">
-    <img class="hero__bg" src="/img/hero-wall.webp" width="1920" height="1200" alt="Portraits of six board members" style="--ly-pos: 100% 100%; --ly-pos-phone: 100% 100%" fetchpriority="high" data-source="client" data-subject="board members" />
+    <picture class="hero__pic">
+      <source media="(max-width: 1023px)" srcset="/img/hero-wall-phone.webp" width="1080" height="1200" />
+      <img class="hero__bg" src="/img/hero-wall.webp" width="1920" height="1200" alt="Portraits of six board members" style="--ly-pos: 100% 0%; --ly-pos-phone: 50% 0%" fetchpriority="high" data-source="client" data-subject="board members" />
+    </picture>
     <div class="wrap">
       <div class="hero-text">
         <div class="hero__text">
@@ -87,6 +90,7 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
               </li>
             ))
           }
+          <li class="jrows__all"><a class="link" href="/directory">All {journals.length} journals in the directory</a></li>
         </ul>
         <Masthead journal={mastheadJournal} scholars={scholars} class="span-6 start-7" />
       </div>
@@ -97,6 +101,12 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
     <div class="wrap">
       <p class="t-label">About the directory</p>
       <p class="mo-wh__text">Panorama Scholarly Group publishes journals in the humanities, health and communication. Every paper is handled by an editor from these boards, and every editor has <strong>a public page</strong> with their institution and ORCID iD.</p>
+      <dl class="stats">
+        <div><dt>Journals</dt><dd class="t-stat">{journals.length}</dd></div>
+        <div><dt>Board members</dt><dd class="t-stat">{scholars.length}</dd></div>
+        <div><dt>Institutions</dt><dd class="t-stat">{institutions}</dd></div>
+        <div><dt>Research fields</dt><dd class="t-stat">{fields.length}</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -174,9 +184,10 @@ const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
         <p>{fields.length} fields in all, ranked by how many members work in each.</p>
       </div>
       <div class="grid grid--top">
-        <div class="span-5 stack-4">
-          <p class="t-stat">{institutions} institutions</p>
-          <p>Board members come from universities and hospitals across Asia, Europe and North America, from Kookmin and Hanyang to Leiden and Liverpool.</p>
+        <div class="span-5 stack-4 fields__text">
+          <p>Board members come from {institutions} universities, hospitals and institutes across Asia, Europe and North America, from Kookmin and Hanyang to Leiden and Liverpool.</p>
+          <p>Search a field in the directory to see everyone who works in it.</p>
+          <div><a class="link" href={`/directory?q=${encodeURIComponent(topFields[0]?.label ?? "")}`}>Members working in {topFields[0]?.label}</a></div>
         </div>
         <div class="frame chart span-6 start-7" data-visual role="img" aria-label={`The eight largest research fields: ${topFields.map((f) => `${f.label}, ${f.n} members`).join("; ")}`}>
           <ul class="fieldrows">

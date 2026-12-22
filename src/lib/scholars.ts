@@ -125,3 +125,11 @@ export function journalRolesOf(s: Scholar): Record<string, string> {
     }
   return roles;
 }
+
+/** "Current Appointments" -> "Current appointments"; acronyms (ORCID, AI) keep their case. */
+export function sentenceCase(t: string): string {
+  return t
+    .split(" ")
+    .map((w, i) => (i === 0 || /^[A-Z0-9]{2,}$/.test(w) || /^[A-Z][a-z]*[A-Z]/.test(w) ? w : w.toLowerCase()))
+    .join(" ");
+}
