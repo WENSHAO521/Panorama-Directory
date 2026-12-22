@@ -3,6 +3,7 @@
 // affiliation, ORCID iD. Columns line up across the whole board.
 import { profileUrl, orcidOf, type Scholar } from "../lib/scholars";
 import Portrait from "./Portrait.astro";
+import orcidSvg from "../assets/brand/orcid.svg?raw";
 
 interface Props {
   scholar: Scholar;
@@ -20,6 +21,6 @@ const orcid = orcidOf(scholar);
   </div>
   <p class="drow__aff">{affiliation}</p>
   <p class="drow__id">
-    {orcid ? <a href={orcid.href} rel="noopener" title={`ORCID: ${orcid.value}`}>{orcid.value}</a> : <span aria-label="No ORCID iD listed">–</span>}
+    {orcid && <a href={orcid.href} rel="noopener" title={`ORCID: ${orcid.value}`}><span class="idmark" set:html={orcidSvg} />{orcid.value}</a>}
   </p>
 </article>

@@ -2,7 +2,7 @@
 // One section of a profile: publications as citation rows, or cards
 // (appointments, honours, expertise).
 import type { Scholar } from "../lib/scholars";
-import { inline } from "../lib/scholars";
+import { inline, sentenceCase } from "../lib/scholars";
 
 interface Props {
   section: Scholar["data"]["sections"][number];
@@ -11,7 +11,7 @@ interface Props {
 const { section, id } = Astro.props;
 const { layout, columns = 2, compact } = section;
 const count = layout === "list" ? section.items.length : undefined;
-const title = section.title ?? "Areas of expertise";
+const title = sentenceCase(section.title ?? "Areas of expertise");
 ---
 
 <section id={id} class="psec" aria-labelledby={`${id}-h`}>
