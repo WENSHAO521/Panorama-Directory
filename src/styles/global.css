@@ -1,201 +1,82 @@
-@import "tailwindcss";
+/* Tailwind is kept only for its theme and utilities: the page system itself
+   (base, type, grid, sections, nav, buttons, motion) is the design kit in
+   public/kit/, loaded as plain files by BaseLayout. The self-service form in
+   src/scripts/edit.ts builds its markup with these utilities. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+/* Only the self-service editor uses utilities; scanning the other pages
+   would generate Tailwind classes that collide with the kit's (start-7). */
+@source "../scripts/edit.ts";
+@source "../pages/edit.astro";
 
 @plugin "@tailwindcss/forms";
 
-/* Design system: academic publisher editorial board.
-   Calm institutional palette (deep navy brand colour on white and cool grey
-   surfaces), one sans typeface, small radii, dense but well-spaced listings.
-   Change the look here rather than in individual components. */
+/* The same palette as the kit's :root block in BaseLayout. */
 @theme {
-  /* One cool ink ramp: primary text, secondary (muted), meta (faint). */
-  --color-ink: #141a22;
+  --color-ink: #111722;
   --color-paper: #ffffff;
-  --color-surface: #f5f6f8;
-  --color-rule: #e3e6eb;
-  --color-muted: #4d5663;
-  --color-faint: #6b7380;
+  --color-surface: #f1f3f6;
+  --color-rule: #e1e4e9;
+  --color-muted: #686d75;
+  --color-faint: #686d75;
   --color-orcid: #a6ce39;
   --color-brand: #0e2a47;
   --color-brand-600: #1d4a78;
   --color-brand-50: #eef3f8;
 
-  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Nested radii: tag 4, control 8, card 12, panel 16. */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
-  }
-  body {
-    @apply bg-paper text-ink font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
-  }
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-rule);
-  }
-  ::selection {
-    background: var(--color-brand-50);
-    color: var(--color-brand);
-  }
-  :focus-visible {
-    outline: 2px solid var(--color-brand-600);
-    outline-offset: 2px;
-  }
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
-  ::placeholder {
-    color: var(--color-faint);
-  }
-  p,
-  li,
-  dd {
-    text-wrap: pretty;
-  }
-}
-
-/* Page container shared by every section. */
-@utility wrap {
-  @apply mx-auto w-full max-w-[75rem] px-5 md:px-8;
-}
-/* Small grey label above values (Affiliation, ORCID, ...). */
-@utility label {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 400;
-  color: var(--color-faint);
-}
-/* Section kicker: a short sentence-case line above a heading, set like the
-   section names on a printed masthead. */
-@utility kicker {
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--color-brand-600);
-}
-/* Identifier figures (ORCID iDs, ResearcherIDs): mono, tabular. */
-@utility idnum {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-}
-@utility tabular {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-@utility link {
-  @apply text-brand-600 underline decoration-brand-600/30 underline-offset-2 transition-colors hover:decoration-brand-600;
-}
 @utility btn {
-  @apply inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98];
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm px-6 text-base font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98];
 }
 @utility btn-primary {
   @apply btn bg-brand text-paper hover:bg-brand-600;
 }
 @utility btn-secondary {
-  @apply btn border border-rule bg-paper text-ink hover:border-ink/25 hover:bg-surface;
+  @apply btn border border-ink/15 bg-paper text-ink hover:border-ink/30;
 }
-/* Small bordered tag (research fields, index labels). */
-@utility tag {
-  @apply inline-flex items-center rounded-sm border border-rule bg-paper px-2 py-0.5 text-xs text-muted;
+@utility link {
+  @apply text-brand-600 underline decoration-brand-600/30 underline-offset-2 transition-colors hover:decoration-brand-600;
 }
-
-@layer components {
-  .prose-bio p + p {
-    margin-top: 1em;
-  }
-  .prose-bio em {
-    font-style: italic;
-  }
-  .material-symbols-outlined {
-    font-family: "Material Symbols Outlined";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 20px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    display: inline-block;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    font-feature-settings: "liga";
-    -webkit-font-smoothing: antialiased;
-    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
-    user-select: none;
-    vertical-align: middle;
-  }
+@utility label {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+@utility kicker {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
-@view-transition {
-  navigation: auto;
+/* Self-hosted Manrope (Google Fonts is unreliable from mainland China).
+   License: public/assets/fonts/LICENSE-Manrope.txt. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/manrope-latin-wght.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  ::before,
-  ::after {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Self-hosted fonts (Google Fonts is unreliable from mainland China).
-   Licenses live next to the files in public/assets/fonts/. The icon font is a
-   subset: run `npm run build:icons` after using a new Material Symbols name. */
-@layer base {
-  @font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
-    unicode-range:
-      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-      U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url('/assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
-    unicode-range:
-      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-      U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-      U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-  }
-  @font-face {
-    font-family: 'Material Symbols Outlined';
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    src: url('/assets/fonts/material-symbols-outlined-subset.woff2') format('woff2');
-  }
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/manrope-latin-ext-wght.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }

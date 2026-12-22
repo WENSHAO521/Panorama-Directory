@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DirectoryRow from "../components/DirectoryRow.astro";
 import SearchIndex from "../components/SearchIndex.astro";
-import Icon from "../components/Icon.astro";
 import { getBoard, getScholars, nameInitials, journalsOf, journalRolesOf, ALL_JOURNALS } from "../lib/scholars";
 
 const board = await getBoard();
@@ -15,48 +14,39 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
 ---
 
 <BaseLayout
-  title="Editorial Board"
+  title="Editorial board"
   description="The editorial board of Panorama Scholarly Group: editors-in-chief, executive and editorial board members, searchable by name, institution and research field."
   active="directory"
 >
-  <section class="border-b border-rule">
-    <div class="wrap grid gap-8 py-12 md:py-16 lg:grid-cols-12 lg:items-end">
-      <div class="lg:col-span-7">
-        <p class="kicker mb-2">Editorial directory</p>
-        <h1 class="mb-3 text-[2.5rem] leading-[1.05] font-medium tracking-[-0.03em] md:text-[3.5rem]">Editorial board</h1>
-        <p class="max-w-2xl text-muted">
-          Editors, board members and editorial staff of Panorama Scholarly Group journals, listed by editorial role.
-        </p>
-      </div>
-      <div class="lg:col-span-5">
-        <label for="directory-search" class="sr-only">Search members</label>
-        <div class="flex h-12 items-center rounded-lg border border-ink/15 bg-paper px-4 transition-colors focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/10">
-          <Icon name="search" class="text-faint" />
-          <input
-            type="search"
-            id="directory-search"
-            autocomplete="off"
-            class="h-full w-full border-0 bg-transparent px-3 text-base focus:ring-0 focus:outline-none"
-            placeholder="Search name, institution or field"
-          />
+  <div class="page">
+    <header class="page-head">
+      <div class="wrap grid grid--top">
+        <div class="span-6">
+          <h1>Editorial board</h1>
+          <p class="t-lead">{total} editors, board members and editorial staff of {journalCounts.length} Panorama journals, listed by editorial role.</p>
+        </div>
+        <div class="span-6 start-7 page-head__search">
+          <label for="directory-search" class="t-label">Search by name, institution or field</label>
+          <div class="searchbox">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+            <input type="search" id="directory-search" autocomplete="off" />
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <div class="wrap grid gap-10 py-10 md:py-12 lg:grid-cols-12">
-    <aside class="lg:col-span-3">
-      <div class="space-y-8 lg:sticky lg:top-24">
+    <div class="wrap grid grid--top dir">
+      <aside class="span-3 dir__filters" aria-label="Filters">
         <fieldset>
-          <legend class="mb-2 text-sm font-medium">Editorial role</legend>
-          <ul class="space-y-1 text-sm">
+          <legend class="t-label">Editorial role</legend>
+          <ul>
             {
               board.map((g) => (
                 <li>
-                  <label class="flex h-8 cursor-pointer items-center gap-3">
-                    <input type="checkbox" class="tier-box size-4 rounded-sm border-rule text-brand focus:ring-brand-600/30" value={g.key} checked />
-                    <span class="grow">{g.title}</span>
-                    <span class="tabular text-faint">{g.members.length}</span>
+                  <label class="check">
+                    <input type="checkbox" class="tier-box" value={g.key} checked />
+                    <span>{g.title}</span>
+                    <span class="n">{g.members.length}</span>
                   </label>
                 </li>
               ))
@@ -64,48 +54,38 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
           </ul>
         </fieldset>
 
-        <div>
-          <label for="journal-filter" class="mb-2 block text-sm font-medium">Journal</label>
-          <select id="journal-filter" class="h-10 w-full rounded-md border border-rule bg-paper px-3 text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10">
+        <div class="field">
+          <label for="journal-filter">Journal</label>
+          <select id="journal-filter">
             <option value="">All journals</option>
             {journalCounts.map((j) => <option value={j.key}>{j.title} ({j.count})</option>)}
           </select>
         </div>
 
         <fieldset>
-          <legend class="mb-2 text-sm font-medium">Name starts with</legend>
-          <div class="grid grid-cols-7 gap-1" id="alphabet-filter">
-            <button type="button" data-letter="ALL" aria-pressed="true" class="alpha-btn col-span-2 h-8 text-xs font-medium">All</button>
+          <legend class="t-label">Name starts with</legend>
+          <div class="alpha" id="alphabet-filter">
+            <button type="button" data-letter="ALL" aria-pressed="true" class="alpha-btn alpha-btn--all">All</button>
             {
               letters.map((l) => (
-                <button type="button" data-letter={l} aria-pressed="false" disabled={!available.has(l)} class="alpha-btn h-8 text-xs font-medium">
+                <button type="button" data-letter={l} aria-pressed="false" disabled={!available.has(l)} class="alpha-btn">
                   {l}
                 </button>
               ))
             }
           </div>
         </fieldset>
-      </div>
-    </aside>
+      </aside>
 
-    <div class="lg:col-span-9">
-      <p id="result-count" class="tabular mb-6 text-sm text-muted" aria-live="polite">Showing all {total} members</p>
-
-      <div class="space-y-16">
+      <div class="span-9 dir__list">
+        <p id="result-count" class="dir__count" aria-live="polite">Showing all {total} members</p>
         {
           board.map((g) => (
             <section class="tier" data-tier={g.key} aria-labelledby={`tier-${g.key}`}>
-              <h2 id={`tier-${g.key}`} class="flex items-baseline gap-2 border-b-2 border-brand pb-3 text-xl font-medium tracking-tight text-brand">
-                {g.title}
-                <span class="tier-count tabular text-sm font-normal text-faint">({g.members.length})</span>
+              <h2 id={`tier-${g.key}`} class="tier__head">
+                {g.title} <span class="tier-count">({g.members.length})</span>
               </h2>
-              <div class="hidden grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.2fr)_11rem] gap-x-6 border-b border-rule py-2 text-xs text-faint md:grid" aria-hidden="true">
-                <span />
-                <span>Name and role</span>
-                <span>Affiliation</span>
-                <span>ORCID iD</span>
-              </div>
-              <div class="tier-list flex flex-col divide-y divide-rule">
+              <div class="tier-list">
                 {g.members.map((s) => (
                   <div class="member" data-id={s.id} data-initials={nameInitials(s.data.name).join("")} data-journals={journalsOf(s).map((j) => j.key).join(" ")} data-roles={JSON.stringify(journalRolesOf(s))} data-role={s.data.role} data-tier={g.key}>
                     <DirectoryRow scholar={s} />
@@ -115,39 +95,16 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
             </section>
           ))
         }
-      </div>
-
-      <div id="empty-state" hidden class="rounded-lg border border-dashed border-rule px-6 py-14 text-center">
-        <p class="mb-2 font-medium">No members match these filters</p>
-        <button type="button" id="reset-filters" class="link text-sm">Clear all filters</button>
+        <div id="empty-state" hidden class="dir__empty">
+          <p>No members match these filters.</p>
+          <button type="button" id="reset-filters" class="btn btn--secondary">Clear all filters</button>
+        </div>
       </div>
     </div>
   </div>
 
   <SearchIndex />
 </BaseLayout>
-
-<style>
-  .alpha-btn {
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-sm);
-    color: var(--color-ink);
-    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
-  }
-  .alpha-btn:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
-    background: var(--color-surface);
-  }
-  .alpha-btn[aria-pressed="true"] {
-    background: var(--color-brand);
-    border-color: var(--color-brand);
-    color: var(--color-paper);
-  }
-  .alpha-btn:disabled {
-    color: var(--color-rule);
-    cursor: default;
-  }
-</style>
 
 <script>
   import { loadIndex, search } from "../lib/search";

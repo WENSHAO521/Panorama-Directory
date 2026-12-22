@@ -1,18 +1,16 @@
 ---
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ScholarCard from "../components/ScholarCard.astro";
-import SectionHeading from "../components/SectionHeading.astro";
-import SearchIndex from "../components/SearchIndex.astro";
-import Icon from "../components/Icon.astro";
-import JournalCover from "../components/JournalCover.astro";
-import { getScholars, getBoard, publicationCount, journalsOf, JOURNALS } from "../lib/scholars";
+import Portrait from "../components/Portrait.astro";
+import Masthead from "../components/Masthead.astro";
+import { getScholars, getBoard, journalsOf, journalRolesOf, orcidOf, profileUrl, ALL_JOURNALS } from "../lib/scholars";
+import orcidSvg from "../assets/brand/orcid.svg?raw";
+import clarivateSvg from "../assets/brand/clarivate.svg?raw";
 
 const scholars = await getScholars();
 const board = await getBoard();
 const allChiefs = board.find((g) => g.key === "chief")?.members ?? [];
-// The home page shows one row: members with a photo first (editors-in-chief
-// before co- and deputy editors), then the rest in editorial order.
-const HOME_CHIEFS = 4;
+// One row of four: members with a photo first, editors-in-chief before co- and deputy editors.
 const chiefs = [...allChiefs]
   .sort(
     (a, b) =>
@@ -20,13 +18,24 @@ const chiefs = [...allChiefs]
       Number(!/^editor-in-chief/i.test(a.data.role)) - Number(!/^editor-in-chief/i.test(b.data.role)) ||
       a.data.order - b.data.order,
   )
-  .slice(0, HOME_CHIEFS);
+  .slice(0, 4);
+
+// Journals with a board here, largest first.
+const journals = ALL_JOURNALS.map((j) => ({ ...j, count: scholars.filter((s) => journalsOf(s).includes(j)).length }))
+  .filter((j) => j.count)
+  .sort((a, b) => b.count - a.count);
+const shownJournals = journals.slice(0, 5);
+const mastheadJournal = journals.find((j) => j.key === "health-nexus") ?? journals[0];
+
+// The member shown in the profile mock: the first editor-in-chief with a photo, IDs and appointments.
+const sample = chiefs.find((s) => s.data.identifiers?.length && Object.keys(journalRolesOf(s)).length) ?? chiefs[0];
+const sampleRoles = Object.entries(journalRolesOf(sample)).map(([k, role]) => ({ title: ALL_JOURNALS.find((j) => j.key === k)!.title, role }));
 
 // Research fields ranked by how many members list them.
 const fieldCounts = new Map<string, { label: string; n: number }>();
 for (const s of scholars)
   for (const k of s.data.keywords) {
-    if (/editor/i.test(k)) continue; // a role some profiles list as a keyword, not a field
+    if (/editor/i.test(k)) continue;
     const key = k.toLowerCase();
     const e = fieldCounts.get(key) ?? { label: k, n: 0 };
     e.n++;
@@ -35,224 +44,154 @@ for (const s of scholars)
 const fields = [...fieldCounts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 const topFields = fields.slice(0, 8);
 const topMax = topFields[0]?.n ?? 1;
-const moreFields = fields.slice(8).filter((f) => f.n > 1);
+const institutions = new Set(scholars.map((s) => s.data.affiliation)).size;
 
-const journals = JOURNALS.map((j) => ({ ...j, count: scholars.filter((s) => journalsOf(s).some((x) => x.key === j.key)).length }));
-
-const stats = [
-  { value: scholars.length, label: "Board members" },
-  { value: new Set(scholars.map((s) => s.data.affiliation)).size, label: "Affiliations" },
-  { value: fields.length, label: "Research fields" },
-  { value: scholars.reduce((n, s) => n + publicationCount(s), 0), label: "Publications listed" },
-];
+const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
 ---
 
 <BaseLayout
-  title="Global Editorial Directory"
-  description="Discover the international network of scholars, principal investigators and editorial board members of Panorama Scholarly Group."
+  title="Panorama Editorial Directory: the editors of Panorama journals"
+  description={`Search the ${scholars.length} editors and board members of Panorama Scholarly Group's journals by name, institution or research field.`}
   active="home"
+  moments
 >
-  <section class="border-b border-rule">
-    <div class="wrap grid items-center gap-12 pt-12 pb-16 md:pt-20 md:pb-24 lg:grid-cols-12 lg:gap-16">
-      <div class="min-w-0 lg:col-span-7">
-        <p class="kicker mb-4">Panorama Scholarly Group · Editorial directory</p>
-        <h1 class="mb-6 text-[2.5rem] leading-[1.05] font-medium tracking-[-0.03em] text-ink md:text-[3.5rem] md:leading-[1.04] xl:text-[4rem]">
-          The people behind our journals
-        </h1>
-        <p class="mb-10 max-w-xl text-lg leading-relaxed text-muted">
-          Editors-in-chief, board members and editorial staff of Panorama Scholarly Group, each with their affiliation, research fields and ORCID iD.
-        </p>
-
-        <div class="relative max-w-xl" id="home-search">
-          <label for="global-search" class="sr-only">Search scholars by name, affiliation, research field or publication</label>
-          <div class="flex h-14 items-center rounded-lg border border-ink/15 bg-paper pr-3 pl-4 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-600/10">
-            <Icon name="search" class="text-faint" />
-            <input
-              type="search"
-              id="global-search"
-              autocomplete="off"
-              role="combobox"
-              aria-expanded="false"
-              aria-controls="search-results"
-              aria-autocomplete="list"
-              class="h-full w-full border-0 bg-transparent px-3 text-base focus:ring-0 focus:outline-none"
-              placeholder="Search by name, institution or field"
-            />
-            <kbd class="hidden h-6 min-w-6 items-center justify-center rounded-sm border border-rule px-1.5 font-mono text-xs text-faint md:inline-flex">/</kbd>
+  <section class="hero hero--photo" data-enter data-calm="left" aria-labelledby="hero-h">
+    <img class="hero__bg" src="/img/hero-wall.webp" width="1920" height="1200" alt="Portraits of six board members" style="--ly-pos: 100% 100%; --ly-pos-phone: 100% 100%" fetchpriority="high" data-source="client" data-subject="board members" />
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero__text">
+          <h1 id="hero-h">Editorial directory of Panorama journals</h1>
+          <p class="hero__lead">The {scholars.length} editors and board members behind {journals.length} Panorama journals, with their institutions, research fields and ORCID iDs.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/directory">Search the board<Fragment set:html={arrow} /></a>
+            <a class="btn btn--secondary" href="#chiefs">See the editors-in-chief</a>
           </div>
-          <ul
-            id="search-results"
-            role="listbox"
-            class="absolute top-full right-0 left-0 z-40 mt-2 hidden max-h-[26rem] overflow-y-auto rounded-lg border border-rule bg-paper text-ink shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
-          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="journals" style="--hm: 2" aria-labelledby="journals-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="journals-h">Journals and their boards</h2>
+        <p>Each board lists its members by role, from the editors-in-chief down to the assistant editors.</p>
+      </div>
+      <div class="grid grid--top">
+        <ul class="rows jrows span-5">
+          {
+            shownJournals.map((j) => (
+              <li>
+                <a class="rows__name" href={`/directory?journal=${j.key}`}>{j.title}</a>
+                <p>{j.count} board members</p>
+              </li>
+            ))
+          }
+        </ul>
+        <Masthead journal={mastheadJournal} scholars={scholars} class="span-6 start-7" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="about" data-moment="word-highlight" aria-label="About the directory">
+    <div class="wrap">
+      <p class="t-label">About the directory</p>
+      <p class="mo-wh__text">Panorama Scholarly Group publishes journals in the humanities, health and communication. Every paper is handled by an editor from these boards, and every editor has <strong>a public page</strong> with their institution and ORCID iD.</p>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="chiefs" aria-labelledby="chiefs-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="chiefs-h">Editors-in-chief of the journals</h2>
+          <p>{allChiefs.length} editors-in-chief and co-editors lead the journals. Four of them, with their institutions and ORCID iDs.</p>
+        </div>
+        <a class="link" href="/directory">See all {allChiefs.length} editors-in-chief</a>
+      </div>
+      <div class="grid">
+        {
+          chiefs.map((s) => {
+            const orcid = orcidOf(s);
+            return (
+              <a class="tile tile--portrait span-3" href={profileUrl(s)}>
+                <div class="tile__media">
+                  <Portrait scholar={s} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 45vw" decorative />
+                </div>
+                <p class="t-label role">{s.data.role}</p>
+                <div class="tile__head"><h3>{s.data.name}</h3></div>
+                <p class="aff">{s.data.affiliation}</p>
+                {orcid && <p class="orcid">ORCID {orcid.value}</p>}
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="profile" aria-labelledby="profile-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="profile-h">A profile page for every member</h2>
+        <p>Affiliation, research fields, ORCID and Web of Science IDs and each journal appointment. Members keep their own page up to date.</p>
+      </div>
+      <a class="frame pf-frame" href={profileUrl(sample)} data-visual aria-label={`The profile page of ${sample.data.name}`}>
+        <div class="pf" data-ui="profile">
+          <div class="pf__bar"><p>profiles.panorama-sg.com/board/{sample.id}</p></div>
+          <div class="pf__body">
+            {sample.data.photo && <Image class="pf__photo" src={sample.data.photo} alt="" widths={[200, 400]} sizes="200px" loading="lazy" />}
+            <div class="pf__main">
+              <p class="t-label">{sample.data.role}</p>
+              <p class="pf__name">{sample.data.name}</p>
+              <p class="pf__aff">{sample.data.affiliation}</p>
+              <ul class="pf__tags">{sample.data.keywords.filter((k) => !/editor/i.test(k)).slice(0, 5).map((k) => <li>{k}</li>)}</ul>
+              <ul class="pf__ids">
+                {
+                  sample.data.identifiers?.slice(0, 2).map((id) => (
+                    <li>
+                      <span class="pf__mark" set:html={id.label === "ORCID" ? orcidSvg : clarivateSvg} />
+                      {id.value}
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+            <div class="pf__side">
+              <p class="t-label">Current appointments</p>
+              <ul class="pf__appts">{sampleRoles.slice(0, 3).map((r) => <li><span><i>{r.title}</i></span><span>{r.role}</span></li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="fields" aria-labelledby="fields-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="fields-h">Research fields on the board</h2>
+        <p>{fields.length} fields in all, ranked by how many members work in each.</p>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <p class="t-stat">{institutions} institutions</p>
+          <p>Board members come from universities and hospitals across Asia, Europe and North America, from Kookmin and Hanyang to Leiden and Liverpool.</p>
+        </div>
+        <div class="frame chart span-6 start-7" data-visual role="img" aria-label={`The eight largest research fields: ${topFields.map((f) => `${f.label}, ${f.n} members`).join("; ")}`}>
+          <ul class="fieldrows">
+            {
+              topFields.map((f) => (
+                <li>
+                  <span>{f.label}</span>
+                  <span class="n">{f.n} members</span>
+                  <span class="bar" style={`--w:${(f.n / topMax) * 100}%`} aria-hidden="true" />
+                </li>
+              ))
+            }
           </ul>
         </div>
-        <p class="mt-4 text-sm text-faint">
-          Try <a class="link" href="/directory?q=Public%20Health">Public Health</a>, <a class="link" href="/directory?q=Musicology">Musicology</a> or <a class="link" href="/directory?q=Kookmin">Kookmin University</a>
-        </p>
-      </div>
-
-      <div class="min-w-0 lg:col-span-5">
-        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2 w-full lg:gap-6 xl:ml-auto xl:max-w-[30rem]">
-          {
-            journals.map((j) => (
-              <li>
-                <JournalCover key={j.key} title={j.title} cloth={j.cloth} count={j.count} href={`/directory?journal=${j.key}`} />
-              </li>
-            ))
-          }
-        </ul>
       </div>
     </div>
   </section>
-
-  <section class="border-b border-rule bg-surface">
-    <dl class="wrap grid grid-cols-2 md:grid-cols-4">
-      {
-        stats.map((s, i) => (
-          <div class:list={["flex flex-col-reverse gap-1 py-6", i % 2 === 1 && "pl-6 md:pl-0", i > 0 && "md:border-l md:border-rule md:pl-6", i > 1 && "border-t border-rule md:border-t-0"]}>
-            <dt class="text-sm text-muted">{s.label}</dt>
-            <dd class="tabular text-3xl font-medium tracking-[-0.02em]">{s.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
-
-  <section class="wrap py-16 md:py-24">
-    <SectionHeading kicker="Leadership" title="Editors-in-chief">
-      <a href="/directory" class="link text-sm">All {allChiefs.length} editors-in-chief</a>
-    </SectionHeading>
-    <div class="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
-      {chiefs.map((s, i) => <ScholarCard scholar={s} eager={i < 4} />)}
-    </div>
-  </section>
-
-  <section class="border-t border-rule">
-    <div class="wrap grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-4">
-        <p class="kicker mb-1">Browse</p>
-        <h2 class="mb-4 text-2xl font-medium tracking-tight md:text-[1.75rem]">Research fields</h2>
-        <p class="max-w-sm leading-relaxed text-muted">
-          The {fields.length} fields board members list on their profiles, ranked by how many members work in each.
-        </p>
-      </div>
-      <div class="lg:col-span-8">
-        <ol class="divide-y divide-rule border-y border-rule">
-          {
-            topFields.map((f) => (
-              <li>
-                <a href={`/directory?q=${encodeURIComponent(f.label)}`} class="group grid h-12 grid-cols-[1fr_auto] items-center gap-4 transition-colors hover:bg-surface sm:grid-cols-[14rem_1fr_auto] sm:px-2">
-                  <span class="truncate text-ink group-hover:text-brand-600">{f.label}</span>
-                  <span class="hidden h-1.5 rounded-full bg-surface sm:block" aria-hidden="true">
-                    <span class="block h-full rounded-full bg-brand/80" style={`width:${(f.n / topMax) * 100}%`} />
-                  </span>
-                  <span class="tabular w-6 text-right text-sm text-faint">{f.n}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-        <ul class="mt-6 flex flex-wrap gap-2">
-          {
-            moreFields.map((f) => (
-              <li>
-                <a href={`/directory?q=${encodeURIComponent(f.label)}`} class="tag h-8 gap-2 px-3 text-sm text-ink transition-colors duration-150 hover:border-ink/25 hover:bg-surface">
-                  {f.label}
-                  <span class="tabular text-faint">{f.n}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="bg-brand text-paper">
-    <div class="wrap grid gap-8 py-16 md:grid-cols-12 md:items-end md:gap-12 md:py-20">
-      <div class="md:col-span-7">
-        <p class="mb-2 text-sm text-paper/65">Join the network</p>
-        <h2 class="mb-3 text-[1.75rem] font-medium tracking-tight md:text-[2.25rem]">Joining the editorial board</h2>
-        <p class="max-w-xl leading-relaxed text-paper/75">
-          If you are an academic interested in joining our editorial board or have inquiries regarding our scholarly network, please contact the directory administration.
-        </p>
-      </div>
-      <div class="flex flex-col items-start gap-3 md:col-span-5 md:items-end">
-        <div class="flex flex-wrap gap-3">
-          <a href="mailto:directory.admin@panorama-sg.com" class="btn bg-paper text-brand hover:bg-brand-50"><Icon name="mail" class="text-lg!" /> Email the directory office</a>
-          <a href="/contact" class="btn border border-paper/25 text-paper hover:bg-paper/10">All contact options</a>
-        </div>
-        <p class="text-sm text-paper/60">directory.admin@panorama-sg.com</p>
-      </div>
-    </div>
-  </section>
-
-  <SearchIndex />
 </BaseLayout>
-
-<script>
-  import { loadIndex, search, escapeHtml } from "../lib/search";
-
-  const input = document.getElementById("global-search") as HTMLInputElement;
-  const results = document.getElementById("search-results") as HTMLUListElement;
-  const index = loadIndex();
-  let active = -1;
-
-  const open = (show: boolean) => {
-    results.classList.toggle("hidden", !show);
-    input.setAttribute("aria-expanded", String(show));
-    if (!show) active = -1;
-  };
-
-  const highlight = (text: string, q: string) => {
-    const safe = escapeHtml(text);
-    const words = q.trim().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    return words.length ? safe.replace(new RegExp(`(${words.join("|")})`, "gi"), '<mark class="bg-brand-50 text-brand">$1</mark>') : safe;
-  };
-
-  const render = () => {
-    const q = input.value.trim();
-    if (!q) return open(false);
-    const matches = search(index, q);
-    results.innerHTML = matches.length
-      ? matches
-          .map(
-            (m, i) => `<li role="option" id="opt-${i}"><a href="${m.url}" class="block border-b border-rule px-4 py-3 transition-colors hover:bg-surface">
-              <span class="block font-medium text-ink">${highlight(m.name, q)}</span>
-              <span class="mt-0.5 block text-sm text-muted">${highlight(m.affiliation, q)}</span></a></li>`,
-          )
-          .join("") +
-        `<li><a href="/directory?q=${encodeURIComponent(q)}" class="block px-4 py-3 text-sm font-medium text-brand-600 hover:underline">Show all results in the directory</a></li>`
-      : `<li class="px-4 py-4 text-sm text-muted">No matches. Browse the <a class="link" href="/directory">full directory</a>.</li>`;
-    active = -1;
-    open(true);
-  };
-
-  const options = () => [...results.querySelectorAll<HTMLElement>("[role=option]")];
-  const move = (dir: number) => {
-    const opts = options();
-    if (!opts.length) return;
-    active = (active + dir + opts.length) % opts.length;
-    opts.forEach((o, i) => o.firstElementChild!.classList.toggle("bg-surface", i === active));
-    input.setAttribute("aria-activedescendant", opts[active].id);
-    opts[active].scrollIntoView({ block: "nearest" });
-  };
-
-  input.addEventListener("input", render);
-  input.addEventListener("focus", render);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") (e.preventDefault(), move(1));
-    else if (e.key === "ArrowUp") (e.preventDefault(), move(-1));
-    else if (e.key === "Enter") {
-      const target = options()[active]?.querySelector("a") ?? results.querySelector("a");
-      if (target) location.href = target.getAttribute("href")!;
-    } else if (e.key === "Escape") open(false);
-  });
-  document.addEventListener("click", (e) => {
-    if (!document.getElementById("home-search")!.contains(e.target as Node)) open(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement !== input) (e.preventDefault(), input.focus());
-  });
-</script>

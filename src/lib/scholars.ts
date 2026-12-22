@@ -98,22 +98,6 @@ export const ALL_JOURNALS = [
 
 export type Journal = (typeof ALL_JOURNALS)[number];
 
-/** Cover cloth colours of the journals featured on the home page. */
-const CLOTH: Record<string, string> = {
-  grhas: "#d9cfbf",
-  "health-nexus": "#1f4a4a",
-  silence: "#e8e6e1",
-  jscc: "#0f1a33",
-};
-export const clothOf = (key: string) => CLOTH[key] ?? "var(--color-brand)";
-
-/** The journals on the home page. Covers are the A4 front covers from the
- *  panorama-homepage repo (web/src/assets/journal-covers), resized to 1000px. */
-export const JOURNALS = ["grhas", "health-nexus", "silence", "jscc"].map((k) => ({
-  ...ALL_JOURNALS.find((j) => j.key === k)!,
-  cloth: CLOTH[k],
-}));
-
 const journalKey = (title: string) => title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
 const byTitle = new Map<string, Journal>(ALL_JOURNALS.map((j) => [journalKey(j.title), j]));
 

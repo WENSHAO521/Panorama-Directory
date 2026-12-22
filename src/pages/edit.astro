@@ -5,21 +5,22 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Edit your profile" description="Scholars on the editorial board can sign in here to update their own profile or submit a new one.">
+<BaseLayout active="edit" title="Edit your profile" description="Scholars on the editorial board can sign in here to update their own profile or submit a new one.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
 
-  <section class="border-b border-rule">
-    <div class="wrap py-12 md:py-16">
-      <p class="kicker mb-2">For board members · 编委自助编辑</p>
-      <h1 class="mb-3 text-[2.5rem] leading-[1.05] font-medium tracking-[-0.03em] md:text-[3.5rem]">Edit your profile</h1>
-      <p class="max-w-2xl text-muted">
-        Sign in with your email address to update your profile, or to submit one if you are not listed yet. Everything you submit is reviewed by the editorial office before it appears on the site.
-        <span class="mt-1 block text-sm">用邮箱登录即可编辑您的个人页面；尚未收录的编委也可以在这里提交。所有提交由编辑部审核后才会显示在网站上。</span>
+  <div class="page">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="t-label">For board members · 编委自助编辑</p>
+      <h1>Edit your profile</h1>
+      <p class="t-lead">
+        Sign in with your email address to update your profile, or to submit one if you are not listed yet. The editorial office reviews everything before it appears on the site.
       </p>
+      <p class="page-head__zh">用邮箱登录即可编辑您的个人页面；尚未收录的编委也可以在这里提交。所有提交由编辑部审核后才会显示在网站上。</p>
     </div>
-  </section>
+  </header>
 
-  <div class="wrap py-10 md:py-12">
+  <div class="wrap page-body edit">
     <p id="status" class="text-muted" role="status">Loading… 加载中…</p>
 
     <!-- Signed out -->
@@ -71,6 +72,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <p id="save-status" class="text-sm text-muted" role="status"></p>
       </div>
     </div>
+  </div>
   </div>
 </BaseLayout>
 

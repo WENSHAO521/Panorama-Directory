@@ -3,13 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Page not found" description="The page you were looking for could not be found.">
-  <section class="wrap py-20 md:py-32">
-    <p class="kicker tabular mb-2">Error 404</p>
-    <h1 class="mb-4 text-[2.5rem] leading-[1.05] font-medium tracking-[-0.03em] md:text-[3.5rem]">Page not found</h1>
-    <p class="mb-8 max-w-xl text-lg text-muted">The profile or page you were looking for may have moved. Use the editorial board listing to find a member.</p>
-    <div class="flex flex-wrap gap-3">
-      <a href="/directory" class="btn-primary">Browse the editorial board</a>
-      <a href="/" class="btn-secondary">Home</a>
-    </div>
-  </section>
+  <div class="page">
+    <header class="page-head page-head--tall">
+      <div class="wrap">
+        <p class="t-label">Error 404</p>
+        <h1>Page not found</h1>
+        <p class="t-lead">The profile or page you were looking for may have moved. Search the editorial board to find a member.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/directory">Search the board</a>
+          <a class="btn btn--secondary" href="/">Go to the home page</a>
+        </div>
+      </div>
+    </header>
+  </div>
 </BaseLayout>
