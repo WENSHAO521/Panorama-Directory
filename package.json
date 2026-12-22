@@ -10,16 +10,22 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
+    "astro": "^7.5.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.176.2"
   },
   "dependencies": {
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
