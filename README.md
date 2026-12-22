@@ -2,7 +2,7 @@
 
 Editorial directory for Panorama Scholarly Group, served at
 <https://profiles.panorama-sg.com>. Built with [Astro](https://astro.build) and
-Tailwind CSS v4, deployed as static assets on Cloudflare Workers (a small Worker
+the taste-skill design kit (`public/kit/`), deployed as static assets on Cloudflare Workers (a small Worker
 only handles sign-in for the `/admin` editor and the scholar self-service
 editor at `/edit`).
 
@@ -111,23 +111,21 @@ check it (and the person) before publishing.
 
 ## Design
 
-Publisher editorial-board style (in the manner of Springer Nature or De Gruyter
-board pages), defined in `src/styles/global.css`: Inter, navy brand colour
-(`--color-brand`) on white and light grey surfaces, small radii, and thin rules.
-The board is grouped by role tier (`TIERS` in `src/lib/scholars.ts`: a member's
-`role` text decides the tier). Identifiers render as badges (`IdBadges`: green
-ORCID iD, letter badges for others) and publications as citations
-(`ProfileSection`).
+The page system is the taste-skill design kit, copied into `public/kit/` and
+loaded as plain files by `BaseLayout` (don't edit the kit; add page CSS to
+`src/styles/site.css`). Palette and type are set in the `:root` block of
+`BaseLayout`: Manrope (self-hosted in `public/assets/fonts/`), navy
+`#0e2a47` on white and `#f1f3f6`. On the home page every `<section>` is one
+or two screens tall; inner pages wrap their content in `<div class="page">` so
+they grow with what they hold. The board is grouped by role tier (`TIERS` in
+`src/lib/scholars.ts`). Journal covers are not used.
 
-## Icons
+Tailwind is kept only for its utilities in the self-service form
+(`src/scripts/edit.ts`, `src/pages/edit.astro`); `global.css` scans only those
+two files, because other Tailwind classes collide with the kit's (`start-7`).
 
-Icons use a self-hosted subset of Material Symbols. After using a new icon
-name in `<Icon name="...">`, regenerate the subset:
-
-```sh
-pip install fonttools brotli
-npm run build:icons
-```
+The home hero (`public/img/hero-wall.webp`) is a still made from six board
+portraits; remake it when those photos change.
 
 ## Project layout
 
@@ -135,11 +133,13 @@ npm run build:icons
 src/
   content/scholars/   scholar profiles (Markdown + frontmatter)
   assets/             photos and logos (optimised at build time)
-  components/         Nav, Footer, ScholarCard, ProfileSection, ...
+  components/         Nav, Footer, DirectoryRow, Masthead, ProfileSection, ...
   layouts/            BaseLayout (head, SEO tags, nav, footer)
   pages/              routes; board/[slug].astro renders every profile
-  styles/global.css   design tokens, fonts, shared utilities
+  styles/site.css     page CSS on top of the kit
+  styles/global.css   fonts and the Tailwind utilities for /edit
 public/               files served as-is (fonts, favicon, verification file)
+public/kit/           the design kit (system.css, motion, layout, moments)
 public/admin/         the /admin editor (Decap CMS) and its config
 worker/               Worker entry, GitHub sign-in for /admin, /edit back end
 functions/            the same routes as Pages Functions

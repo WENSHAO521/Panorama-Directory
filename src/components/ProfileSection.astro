@@ -1,8 +1,8 @@
 ---
+// One section of a profile: publications as citation rows, or cards
+// (appointments, honours, expertise).
 import type { Scholar } from "../lib/scholars";
 import { inline } from "../lib/scholars";
-import SectionHeading from "./SectionHeading.astro";
-import Icon from "./Icon.astro";
 
 interface Props {
   section: Scholar["data"]["sections"][number];
@@ -11,26 +11,29 @@ interface Props {
 const { section, id } = Astro.props;
 const { layout, columns = 2, compact } = section;
 const count = layout === "list" ? section.items.length : undefined;
+const title = section.title ?? "Areas of expertise";
 ---
 
-<section id={id} class="scroll-mt-28">
-  <SectionHeading kicker={section.eyebrow ?? "Research Focus"} title={section.title ?? "Areas of Expertise"} count={count} />
+<section id={id} class="psec" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="psec__head">
+    {title}
+    {count !== undefined && <span class="psec__n">{count}</span>}
+  </h2>
 
   {
     layout === "list" ? (
-      <ol class="divide-y divide-rule">
+      <ol class="pubs">
         {section.items.map((item) =>
           item.type === "publication" ? (
-            <li class="flex gap-4 py-5 first:pt-0">
-              <span class="tabular mt-0.5 w-16 shrink-0 font-mono text-sm text-faint">{item.label}</span>
-              <div class="min-w-0">
-                <h3 class="mb-1 leading-snug font-medium">{item.title}</h3>
-                {item.authors && <p class="text-sm" set:html={inline(item.authors)} />}
-                {item.venue && <p class="text-sm text-muted italic" set:html={inline(item.venue)} />}
+            <li>
+              <span class="pubs__label">{item.label}</span>
+              <div>
+                <h3>{item.title}</h3>
+                {item.authors && <p set:html={inline(item.authors)} />}
+                {item.venue && <p class="pubs__venue" set:html={inline(item.venue)} />}
                 {item.link && (
-                  <a href={item.link.href} target="_blank" rel="noopener noreferrer" class="link mt-2 inline-flex items-center gap-1 text-sm break-all">
+                  <a class="link pubs__link" href={item.link.href} rel="noopener">
                     {item.link.text}
-                    <Icon name="open_in_new" class="text-sm!" />
                   </a>
                 )}
               </div>
@@ -39,28 +42,24 @@ const count = layout === "list" ? section.items.length : undefined;
         )}
       </ol>
     ) : (
-      <div class:list={["grid gap-4", columns === 3 || compact ? "md:grid-cols-3" : "md:grid-cols-2"]}>
+      <div class:list={["pcards", (columns === 3 || compact) && "pcards--3"]}>
         {section.items.map((item) =>
           item.type === "card" ? (
-            <div class:list={["rounded-lg border border-rule p-5", item.centered && "text-center"]}>
-              <h3 class="mb-2 leading-snug font-medium">{item.title}</h3>
+            <div class:list={["pcard", item.centered && "pcard--centre"]}>
+              <h3>{item.title}</h3>
               {item.entries && (
-                <dl class="divide-y divide-rule">
+                <dl>
                   {item.entries.map((e) => (
-                    <div class="py-3 first:pt-0 last:pb-0">
-                      <dt class="text-sm font-medium">{e.title}</dt>
-                      <dd class="text-sm text-muted">{e.meta}</dd>
+                    <div>
+                      <dt>{e.title}</dt>
+                      <dd>{e.meta}</dd>
                     </div>
                   ))}
                 </dl>
               )}
-              {item.meta?.map((m) => <p class="text-sm text-brand-600" set:html={inline(m)} />)}
-              {item.text?.map((t) => <p class="mt-1 text-sm leading-relaxed text-muted" set:html={inline(t)} />)}
-              {item.list && (
-                <ul class="list-disc space-y-2 pl-4 text-sm leading-relaxed text-muted marker:text-faint">
-                  {item.list.map((l) => <li set:html={inline(l)} />)}
-                </ul>
-              )}
+              {item.meta?.map((m) => <p class="pcard__meta" set:html={inline(m)} />)}
+              {item.text?.map((t) => <p set:html={inline(t)} />)}
+              {item.list && <ul>{item.list.map((l) => <li set:html={inline(l)} />)}</ul>}
             </div>
           ) : null,
         )}

@@ -1,37 +1,52 @@
 ---
+// The closing screen of every page: the search (the site's main action) on
+// the dark ground, then the directory's links and the legal row.
 const year = new Date().getFullYear();
+const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
 ---
 
-<footer class="mt-auto border-t border-rule bg-surface text-muted">
-  <div class="wrap grid gap-10 py-16 md:grid-cols-12">
-    <div class="md:col-span-5">
-      <p class="mb-3 font-medium text-ink">Panorama Scholarly Group Editorial Directory</p>
-      <p class="max-w-sm text-sm leading-relaxed">
-        The international network of editors, academic advisers and scholarly contributors of Panorama Scholarly Group.
-      </p>
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type" id="search">
+      <div class="section-head">
+        <h2 id="close-h">Find an editor</h2>
+        <p>Type a name, an institution or a field such as Public Health.</p>
+      </div>
+      <form class="form search" action="/directory" method="get" role="search">
+        <div class="field field--full">
+          <label for="close-q">Name, institution or field</label>
+          <input id="close-q" name="q" type="search" autocomplete="off" />
+        </div>
+        <div class="btn-row"><button class="btn btn--primary btn--xl" type="submit">Search the board<Fragment set:html={arrow} /></button></div>
+      </form>
     </div>
-    <div class="md:col-span-2 md:col-start-7">
-      <p class="mb-3 text-sm font-medium text-ink">Directory</p>
-      <ul class="space-y-2 text-sm">
-        <li><a class="transition-colors hover:text-ink" href="/directory">Editorial board</a></li>
-        <li><a class="transition-colors hover:text-ink" href="/about">About</a></li>
-        <li><a class="transition-colors hover:text-ink" href="/contact">Contact</a></li>
-        <li><a class="transition-colors hover:text-ink" href="/edit">Board member sign-in</a></li>
-      </ul>
-    </div>
-    <div class="md:col-span-4">
-      <p class="mb-3 text-sm font-medium text-ink">Publisher</p>
-      <ul class="space-y-2 text-sm">
-        <li><a class="transition-colors hover:text-ink" href="https://panorama-sg.com/" target="_blank" rel="noopener noreferrer">panorama-sg.com</a></li>
-        <li><a class="transition-colors hover:text-ink" href="mailto:directory.admin@panorama-sg.com">directory.admin@panorama-sg.com</a></li>
-        <li>Room 1508, 15/F., Office Tower Two, Grand Plaza, 625 Nathan Road, Kowloon, Hong Kong</li>
-      </ul>
-    </div>
-  </div>
-  <div class="border-t border-rule">
-    <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-xs text-faint">
-      <p>© {year} Panorama Scholarly Group Editorial Directory. All rights reserved.</p>
-      <a class="transition-colors hover:text-ink" href="/admin/">Editorial office</a>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="/"><img src="/img/logo-light.png" alt="" width="54" height="40" /><span>Editorial Directory</span></a>
+          <p class="footer__lede">The editorial network of Panorama Scholarly Group, Hong Kong.</p>
+        </div>
+        <div class="span-2 start-7 footer__col">
+          <h3>Directory</h3>
+          <ul>
+            <li><a href="/directory">Board</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/edit">Sign in</a></li>
+          </ul>
+        </div>
+        <div class="span-3 start-10 footer__col">
+          <h3>Editorial office</h3>
+          <ul>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="https://panorama-sg.com/" rel="noopener">panorama-sg.com</a></li>
+            <li>Nathan Road, Kowloon</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; {year} Panorama Scholarly Group</span>
+        <a href="/admin/">Editorial office sign-in</a>
+      </div>
     </div>
   </div>
 </footer>
