@@ -3,10 +3,55 @@
    (--ink, --muted, --line, --surface, --action, --r-*, --s-*, --t-*). */
 
 /* ---------- shared ---------- */
-.nav__logo { display: inline-flex; align-items: center; gap: var(--s-3); }
-.nav__logo img { height: 40px; width: auto; }
-.nav__logo span { font: 500 15px/1.15 var(--font-text); white-space: nowrap; }
-@media (max-width: 639px) { .nav__logo span { display: none; } }
+/* header: logo, section links, search, Sign in */
+.site-nav .nav__logo img { height: 44px; width: auto; }
+.site-nav .nav__bar { gap: var(--s-7); }
+.site-nav .nav__links { gap: var(--s-2); }
+.site-nav .nav__note, .site-nav .nav__chev { display: none; }
+.site-nav .nav__label { white-space: nowrap; }
+.site-nav .nav__actions { gap: var(--s-3); }
+.nsearch { position: relative; display: flex; align-items: center; width: 280px; }
+.nsearch svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+.nsearch input {
+  width: 100%; height: var(--btn-h); padding: 0 var(--s-4) 0 42px; border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+  background: var(--surface); color: var(--ink); font: 400 15px/1 var(--font-text);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), width var(--dur) var(--ease);
+}
+.nsearch input::placeholder { color: var(--muted); }
+.nsearch input:hover { border-color: var(--ink); }
+.nsearch input:focus { outline: none; border-color: var(--action); background: var(--bg); box-shadow: 0 0 0 3px color-mix(in oklab, var(--action) 16%, transparent); }
+.nsearch--sheet { display: none; }
+.site-nav .nav__signin { height: var(--btn-h); padding-inline: var(--s-5); font-size: 15px; }
+.site-nav .nav__signin[aria-current="page"] { border-color: var(--ink); }
+@media (min-width: 1024px) and (max-width: 1199px) { .nsearch { width: 220px; } }
+@media (max-width: 1023px) {
+  .site-nav .nav__logo img { height: 38px; }
+  .site-nav.is-open .nav__links { padding-top: var(--s-6); }
+  .site-nav.is-open .nsearch--sheet { display: flex; width: 100%; margin-bottom: var(--s-6); }
+  .site-nav.is-open .nsearch--sheet input { height: 52px; font-size: 17px; }
+  .site-nav.is-open .nav__item { border-bottom: 1px solid var(--line); }
+  .site-nav.is-open .nav__item:first-of-type { border-top: 1px solid var(--line); }
+  .site-nav.is-open .nav__link { display: grid; gap: 4px; height: auto; padding: var(--s-5) 0; align-content: center; position: relative; }
+  .site-nav.is-open .nav__link::after { display: none; }
+  .site-nav.is-open .nav__link { padding-right: var(--s-7); }
+  .site-nav.is-open .nav__chev { display: block; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; border: solid var(--muted); border-width: 1.7px 1.7px 0 0; transform: translateY(-50%) rotate(45deg); transition: transform var(--dur) var(--ease); }
+  .site-nav.is-open .nav__link:hover .nav__chev { transform: translate(3px, -50%) rotate(45deg); }
+  .site-nav.is-open .nav__link[aria-current="page"] .nav__label { color: var(--action); }
+  .site-nav.is-open .nav__label { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .site-nav.is-open .nav__note { display: block; font-size: 15px; color: var(--muted); }
+  .site-nav.is-open .nav__actions .nsearch { display: none; }
+  .site-nav.is-open .nav__actions .nav__signin { width: 100%; height: 48px; font-size: var(--t-body); }
+  .site-nav:not(.is-open) .nav__actions { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .site-nav.nav:not(.is-open) .nav__actions { display: flex; margin-left: auto; }
+  .site-nav.nav:not(.is-open) .nav__actions > .nav__signin { display: inline-flex; align-items: center; }
+  .site-nav.nav:not(.is-open) .nav__actions > .nsearch { display: flex; width: clamp(180px, 30vw, 280px); }
+  .site-nav.nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: 0; }
+}
+@media (max-width: 1023px) {
+  .site-nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: auto; }
+}
 
 .portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); color: color-mix(in oklab, var(--ink) 14%, var(--surface)); }
 .portrait img, .portrait svg { display: block; width: 100%; height: 100%; object-fit: cover; }

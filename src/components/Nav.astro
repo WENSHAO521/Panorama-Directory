@@ -1,38 +1,59 @@
 ---
-// The kit's fixed bar, split type: the words on the left, the logo in the
-// middle, the main action on the right. On a phone system.js turns it into a sheet.
+// The site header. Desktop: logo, three section links, a search field that
+// opens the directory, and Sign in. Below 1024px system.js turns it into a
+// full-screen sheet: search first, then the sections with a line each.
 interface Props {
   active?: "home" | "directory" | "about" | "contact" | "edit";
 }
 const { active } = Astro.props;
 const links = [
-  { key: "directory", label: "Board", href: "/directory" },
-  { key: "about", label: "About", href: "/about" },
-  { key: "contact", label: "Contact", href: "/contact" },
+  { key: "directory", label: "Editorial board", note: "Every editor, by journal and role", href: "/directory" },
+  { key: "about", label: "About", note: "How the directory is kept", href: "/about" },
+  { key: "contact", label: "Contact", note: "The editorial office in Kowloon", href: "/contact" },
 ] as const;
+// The directory page has its own search box, so the header leaves it out there.
+const showSearch = active !== "directory";
 ---
 
-<header class="nav nav--split">
+<header class="nav site-nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="/" aria-label="Panorama Editorial Directory, home">
-      <img src="/img/logo.png" alt="" width="54" height="40" />
-      <span>Editorial Directory</span>
+      <img src="/img/logo.png" alt="" width="60" height="44" />
     </a>
     <nav class="nav__links" aria-label="Main">
+      {
+        showSearch && (
+          <form class="nsearch nsearch--sheet" action="/directory" method="get" role="search">
+            <label class="sr-only" for="nsearch-sheet">Search the editorial board</label>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" /></svg>
+            <input id="nsearch-sheet" name="q" type="search" placeholder="Search editors, institutions, fields" autocomplete="off" />
+          </form>
+        )
+      }
       {
         links.map((l) => (
           <div class="nav__item">
             <a class="nav__link" href={l.href} aria-current={active === l.key ? "page" : undefined}>
-              {l.label}
+              <span class="nav__label">{l.label}</span>
+              <span class="nav__note">{l.note}</span>
+              <span class="nav__chev" aria-hidden="true" />
             </a>
           </div>
         ))
       }
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="/edit" aria-current={active === "edit" ? "page" : undefined}>Sign in</a>
-      <a class="btn btn--primary" href="/directory">Search the board</a>
+      {
+        showSearch && (
+          <form class="nsearch" action="/directory" method="get" role="search">
+            <label class="sr-only" for="nsearch">Search the editorial board</label>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" /></svg>
+            <input id="nsearch" name="q" type="search" placeholder="Search editors" autocomplete="off" />
+          </form>
+        )
+      }
+      <a class="btn btn--secondary nav__signin" href="/edit" aria-current={active === "edit" ? "page" : undefined}>Sign in</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
