@@ -86,6 +86,12 @@
       });
   }
 
+  // First and last name, without a nickname in brackets (Portrait.astro).
+  function initials(name) {
+    var words = String(name || "").replace(/\(.*?\)/g, " ").trim().split(/\s+/);
+    return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : "")).toUpperCase();
+  }
+
   function slugOf(entry, name) {
     var s = entry.get("slug");
     if (s) return s;
@@ -163,7 +169,7 @@
         ),
         h("div", { className: "page" },
           h("header", { className: "phead" },
-            h("div", { className: "portrait" + (photoUrl ? "" : " empty"), style: photoUrl ? { backgroundImage: 'url("' + photoUrl + '")' } : null }),
+            h("div", { className: "portrait" + (photoUrl ? "" : " empty"), style: photoUrl ? { backgroundImage: 'url("' + photoUrl + '")' } : null }, photoUrl ? null : initials(d.name)),
             h("div", { className: "phead__text" },
               h("h1", null, d.name || "姓名", d.nativeName ? h("span", { lang: "zh" }, d.nativeName) : null),
               h("p", { className: "phead__role" }, appts.length
@@ -199,14 +205,7 @@
                   d.email ? fact("Email", h("a", { href: "mailto:" + d.email }, d.email), "e") : null,
                   ids.map(function (id, i) { return fact(idShort(id.label), h("a", { href: id.href }, id.value), "id" + i); })
                 )
-              ),
-              appts.length
-                ? h("div", { className: "box" },
-                    h("h2", null, appts.length === 1 ? "Journal" : "Journals"),
-                    h("ul", { className: "jroles" }, appts.map(function (a) {
-                      return h("li", { key: a.journal }, h("i", null, a.journal), h("span", null, a.role));
-                    })))
-                : null
+              )
             )
           )
         )

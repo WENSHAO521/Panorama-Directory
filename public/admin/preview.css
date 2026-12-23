@@ -63,12 +63,13 @@ h1, h2 { color: var(--navy); line-height: 1.2; text-wrap: balance; }
 
 .phead { display: grid; grid-template-columns: 144px minmax(0, 1fr); gap: 28px; padding: 28px; background: var(--band); border-bottom: 1px solid var(--line); align-items: start; }
 .portrait { aspect-ratio: 4 / 5; border-radius: 4px; background: #e3ebf6 center / cover no-repeat; box-shadow: 0 0 0 1px var(--line); }
-.portrait.empty { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Ccircle cx='40' cy='38' r='16' fill='%23adc0da'/%3E%3Cpath d='M8 100c2-22 15-34 32-34s30 12 32 34z' fill='%23adc0da'/%3E%3C/svg%3E"); background-position: center bottom; }
+.portrait.empty { display: grid; place-items: center; color: #5a7dac; font-size: 44px; font-weight: 600; letter-spacing: .02em; }
 h1 { font-size: 34px; font-weight: 650; letter-spacing: -.01em; }
 h1 span { margin-left: 10px; color: var(--muted); font-size: .7em; font-weight: 400; }
 .phead__role { margin-top: 8px; font-size: 18px; }
 .phead__role span { display: block; }
 .phead__role b { font-weight: 600; }
+.phead__role i { color: var(--link); }
 .phead__aff { margin-top: 2px; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .tags li { padding: 3px 11px; border: 1px solid var(--line-strong); border-radius: var(--r); background: #fff; color: var(--navy); font-size: 15px; }
@@ -108,10 +109,6 @@ h3 { font-size: 17px; font-weight: 600; line-height: 1.4; }
 .pside dl { display: grid; gap: 12px; font-size: 16px; }
 .pside dt { color: var(--muted); font-size: 14px; }
 .pside dd a { word-break: break-all; }
-.jroles li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
-.jroles li:first-child { padding-top: 0; }
-.jroles i { color: var(--link); font-weight: 600; }
-.jroles span { display: block; color: var(--muted); font-size: 15px; }
 
 @media (min-width: 900px) {
   .pbody { grid-template-columns: minmax(0, 1fr) 260px; }
@@ -121,6 +118,7 @@ h3 { font-size: 17px; font-weight: 600; line-height: 1.4; }
   .slip-note { display: none; }
   .phead { grid-template-columns: 96px minmax(0, 1fr); gap: 18px; padding: 20px; }
   h1 { font-size: 26px; }
+  .portrait.empty { font-size: 32px; }
   .pbody { padding: 20px; }
   .ptabs { padding: 0 20px; }
   .pcards, .pcards--3 { grid-template-columns: minmax(0, 1fr); }
