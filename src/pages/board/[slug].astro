@@ -7,7 +7,7 @@ import ProfileSection from "../../components/ProfileSection.astro";
 import DirectoryRow from "../../components/DirectoryRow.astro";
 import orcidSvg from "../../assets/brand/orcid.svg?raw";
 import clarivateSvg from "../../assets/brand/clarivate.svg?raw";
-import { getFeatured, journalsOf, journalRolesOf, type Scholar, sentenceCase } from "../../lib/scholars";
+import { getFeatured, getScholars, journalAppointments, journalRoleRank, journalsOf, type Scholar, sentenceCase } from "../../lib/scholars";
 
 export async function getStaticPaths() {
   const all = await getFeatured(Infinity);
@@ -25,13 +25,26 @@ interface Props {
 
 const { scholar, more } = Astro.props;
 const d = scholar.data;
+// Some profiles list their editorial role among the keywords; it is not a field.
+const fields = d.keywords.filter((k) => !/editor/i.test(k));
 const { Content } = await render(scholar);
-const journals = journalsOf(scholar);
 const anchors = [
   { id: "biography", title: "Biography" },
   ...d.sections.map((sec, i) => ({ id: `section-${i + 1}`, title: sentenceCase(sec.title ?? "Areas of expertise") })),
 ];
-const roles = journalRolesOf(scholar);
+const appts = journalAppointments(scholar);
+const counts = d.sections.map((sec) => (sec.layout === "list" ? sec.items.length : undefined));
+const tabs = anchors.map((a, i) => ({ ...a, n: i ? counts[i - 1] : undefined }));
+// "On the same board": others on this scholar's main journal, best role first; else the next in order.
+const main = appts[0];
+const peers = main
+  ? (await getScholars())
+      .filter((s) => s.id !== scholar.id && journalsOf(s).some((j) => j.key === main.journal.key))
+      .map((s) => ({ s, r: journalRoleRank(journalAppointments(s).find((a) => a.journal.key === main.journal.key)!.role) }))
+      .sort((a, b) => a.r - b.r || Number(!a.s.data.photo) - Number(!b.s.data.photo) || a.s.data.order - b.s.data.order)
+      .slice(0, 5)
+      .map((p) => p.s)
+  : more;
 const idShort = (label: string) => (label === "Web of Science ResearcherID" ? "Web of Science" : label.replace(/ Profile$/, ""));
 const og = d.photo ? await getImage({ src: d.photo, width: 800, format: "jpg" }) : undefined;
 
@@ -54,86 +67,108 @@ const jsonLd = {
 <BaseLayout title={`${d.name}, ${d.role}`} description={d.summary} active="directory" image={og?.src} type="profile">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <div class="page">
-    <nav class="wrap crumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="/directory">Editorial board</a></li>
-        <li aria-current="page">{d.name}</li>
-      </ol>
-    </nav>
-
-    <header class="wrap grid grid--top phead">
-      <Portrait scholar={scholar} widths={[288, 384, 576]} sizes="(min-width: 1024px) 300px, 40vw" class="span-3 phead__photo" loading="eager" fetchpriority="high" />
-      <div class="span-8 start-5 phead__text">
-        <p class="t-label">{d.role}</p>
-        <h1>
-          {d.name}
-          {d.nativeName && <span lang="zh">{d.nativeName}</span>}
-        </h1>
-        <p class="t-lead">{d.headline ?? d.affiliation}</p>
-        <ul class="tags" aria-label="Research fields">
-          {d.keywords.map((k) => <li><a href={`/directory?q=${encodeURIComponent(k)}`}>{k}</a></li>)}
-        </ul>
-        <div class="phead__actions">
-          {d.email && <a class="btn btn--primary" href={`mailto:${d.email}`}>Email {d.name.split(" ")[0]}</a>}
-          <ul class="ids">
-            {
-              d.identifiers?.map((id) => (
-                <li>
-                  <a href={id.href} rel="noopener" title={`${id.label}: ${id.value}`}>
-                    {id.label === "ORCID" ? <span class="idmark" set:html={orcidSvg} /> : id.label === "Web of Science ResearcherID" ? <span class="idmark" set:html={clarivateSvg} /> : null}
-                    <span class:list={[id.label === "ORCID" && "idnum"]}>{id.label === "ORCID" ? id.value : idShort(id.label)}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </header>
-
-    <div class="wrap grid grid--top pbody">
-      <aside class="span-3 pfacts">
-        <dl>
-          <div><dt>Position</dt><dd>{d.role}</dd></div>
-          <div><dt>Affiliation</dt><dd>{d.affiliation}</dd></div>
-          {journals.length > 0 && (
-            <div>
-              <dt>{journals.length === 1 ? "Journal" : "Journals"}</dt>
-              <dd>
-                {journals.map((j) => (
-                  <p><a href={`/directory?journal=${j.key}`}><i>{j.title}</i></a><span>{roles[j.key]}</span></p>
-                ))}
-              </dd>
+  <header class="phead">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/directory">Browse scholars</a></li>
+          <li aria-current="page">{d.name}</li>
+        </ol>
+      </nav>
+      <div class="phead__in">
+        <Portrait scholar={scholar} widths={[176, 264, 352]} sizes="176px" loading="eager" fetchpriority="high" />
+        <div class="phead__text">
+          <h1>
+            {d.name}
+            {d.nativeName && <span lang="zh">{d.nativeName}</span>}
+          </h1>
+          <p class="phead__role">{appts.length ? appts.map((a) => <span><b>{a.role}</b>, <i>{a.journal.title}</i></span>) : <span><b>{d.role}</b></span>}</p>
+          <p class="phead__aff">{d.affiliation}</p>
+          {fields.length > 0 && (
+            <ul class="tags" aria-label="Research fields">
+              {fields.map((k) => <li><a class="chip" href={`/directory?q=${encodeURIComponent(k)}`}>{k}</a></li>)}
+            </ul>
+          )}
+          {(d.email || d.identifiers?.length) && (
+            <div class="phead__ids">
+              {d.email && <a class="btn btn--primary" href={`mailto:${d.email}`}>Email</a>}
+              {d.identifiers?.map((id) => (
+                <a class="btn btn--secondary" href={id.href} rel="noopener" title={`${id.label}: ${id.value}`}>
+                  {id.label === "ORCID" ? <span class="idmark" set:html={orcidSvg} /> : id.label === "Web of Science ResearcherID" ? <span class="idmark" set:html={clarivateSvg} /> : null}
+                  {idShort(id.label)}
+                </a>
+              ))}
             </div>
           )}
-        </dl>
-        {anchors.length > 1 && (
-          <nav aria-label="On this page" class="ptoc">
-            <p class="t-label">On this page</p>
-            <ul>{anchors.map((a) => <li><a href={`#${a.id}`}>{a.title}</a></li>)}</ul>
-          </nav>
-        )}
-      </aside>
-
-      <div class="span-8 start-5 pmain">
-        <section id="biography" class="psec" aria-labelledby="biography-h">
-          <h2 id="biography-h" class="psec__head">Biography</h2>
-          <div class="prose"><Content /></div>
-        </section>
-        {d.sections.map((section, i) => <ProfileSection section={section} id={`section-${i + 1}`} />)}
+        </div>
       </div>
     </div>
+  </header>
 
-    <section class="more" aria-labelledby="more-h">
-      <div class="wrap">
-        <div class="more__head">
-          <h2 id="more-h">More from the board</h2>
-          <a class="link" href="/directory">See the full editorial board</a>
+  {
+    tabs.length > 1 && (
+      <nav class="ptabs" aria-label="Sections of this profile">
+        <div class="wrap">
+          {tabs.map((t, i) => (
+            <a href={`#${t.id}`} aria-current={i === 0 ? "true" : undefined}>
+              {t.title}
+              {t.n !== undefined && <span>{t.n}</span>}
+            </a>
+          ))}
         </div>
-        <div class="tier-list">{more.map((s) => <DirectoryRow scholar={s} />)}</div>
+      </nav>
+    )
+  }
+
+  <div class="wrap pbody">
+    <div class="pmain">
+      <section id="biography" class="psec" aria-labelledby="biography-h">
+        <h2 id="biography-h" class="psec__head">Biography</h2>
+        <div class="prose"><Content /></div>
+      </section>
+      {d.sections.map((section, i) => <ProfileSection section={section} id={`section-${i + 1}`} />)}
+    </div>
+
+    <aside class="pside">
+      <div class="box">
+        <h2>Details</h2>
+        <dl>
+          <div><dt>Affiliation</dt><dd>{d.affiliation}</dd></div>
+          {d.email && <div><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>}
+          {d.identifiers?.map((id) => <div><dt>{idShort(id.label)}</dt><dd><a href={id.href} rel="noopener">{id.value}</a></dd></div>)}
+        </dl>
       </div>
-    </section>
+      {appts.length > 0 && (
+        <div class="box">
+          <h2>{appts.length === 1 ? "Journal" : "Journals"}</h2>
+          <ul class="jroles">
+            {appts.map((a) => <li><a href={`/directory?journal=${a.journal.key}`}><i>{a.journal.title}</i></a><span>{a.role}</span></li>)}
+          </ul>
+        </div>
+      )}
+      <div class="box">
+        <h2>{main ? "On the same board" : "More from the boards"}</h2>
+        <div class="more">{peers.map((s) => <DirectoryRow scholar={s} small journal={main?.journal.key} />)}</div>
+        <a class="box__link" href={main ? `/directory?journal=${main.journal.key}` : "/directory"}>{main ? "See the whole board" : "Browse all scholars"}</a>
+      </div>
+    </aside>
   </div>
 </BaseLayout>
+
+<script>
+  // Keep the current tab underlined while reading.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".ptabs a")];
+  const secs = links.map((a) => document.querySelector<HTMLElement>(a.hash)!).filter(Boolean);
+  if (secs.length) {
+    const io = new IntersectionObserver(
+      (es) => {
+        const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!vis) return;
+        links.forEach((a) => (a.hash === `#${vis.target.id}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      },
+      { rootMargin: "-130px 0px -60% 0px" },
+    );
+    secs.forEach((s) => io.observe(s));
+  }
+</script>

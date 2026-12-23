@@ -1,36 +1,35 @@
 /* Tailwind is kept only for its theme and utilities: the page system itself
-   (base, type, grid, sections, nav, buttons, motion) is the design kit in
-   public/kit/, loaded as plain files by BaseLayout. The self-service form in
-   src/scripts/edit.ts builds its markup with these utilities. */
+   is src/styles/site.css. The self-service form in src/scripts/edit.ts
+   builds its markup with these utilities. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 /* Only the self-service editor uses utilities; scanning the other pages
-   would generate Tailwind classes that collide with the kit's (start-7). */
+   would generate Tailwind classes that collide with site.css. */
 @source "../scripts/edit.ts";
 @source "../pages/edit.astro";
 
 @plugin "@tailwindcss/forms";
 
-/* The same palette as the kit's :root block in BaseLayout. */
+/* The same palette as the :root block in site.css. */
 @theme {
-  --color-ink: #111722;
+  --color-ink: #1c2430;
   --color-paper: #ffffff;
-  --color-surface: #f1f3f6;
-  --color-rule: #e1e4e9;
-  --color-muted: #686d75;
-  --color-faint: #686d75;
+  --color-surface: #f3f5f8;
+  --color-rule: #dde2e9;
+  --color-muted: #5b6573;
+  --color-faint: #5b6573;
   --color-orcid: #a6ce39;
   --color-brand: #0e2a47;
-  --color-brand-600: #1d4a78;
+  --color-brand-600: #1d4f8c;
   --color-brand-50: #eef3f8;
 
-  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 }
 
 @utility btn {
@@ -58,25 +57,4 @@
   color: var(--color-muted);
 }
 
-/* Self-hosted Manrope (Google Fonts is unreliable from mainland China).
-   License: public/assets/fonts/LICENSE-Manrope.txt. */
-@font-face {
-  font-family: "Manrope";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/assets/fonts/manrope-latin-wght.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Manrope";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/assets/fonts/manrope-latin-ext-wght.woff2") format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
-    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+/* Source Sans 3 is declared in site.css (self-hosted). */

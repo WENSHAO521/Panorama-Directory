@@ -1,62 +1,68 @@
 ---
-// The site header. Desktop: logo, three section links, a search field that
-// opens the directory, and Sign in. Below 1024px system.js turns it into a
-// full-screen sheet: search first, then the sections with a line each.
+// The navy bar: logo and name, the main sections, a quick search and the
+// self-service link. Under 900px a menu button opens a sheet with the same.
 interface Props {
-  active?: "home" | "directory" | "about" | "contact" | "edit";
+  active?: "home" | "directory" | "journals" | "about" | "contact" | "edit";
 }
 const { active } = Astro.props;
 const links = [
-  { key: "directory", label: "Editorial board", note: "Every editor, by journal and role", href: "/directory" },
-  { key: "about", label: "About", note: "How the directory is kept", href: "/about" },
+  { key: "directory", label: "Browse scholars", note: "All 139 members, with filters", href: "/directory" },
+  { key: "journals", label: "Journals", note: "The 17 journals and their boards", href: "/#journals" },
+  { key: "about", label: "About", note: "Panorama Scholarly Group", href: "/about" },
   { key: "contact", label: "Contact", note: "The editorial office in Kowloon", href: "/contact" },
 ] as const;
-// The directory page has its own search box, so the header leaves it out there.
-const showSearch = active !== "directory";
+const showSearch = active !== "directory" && active !== "home";
 ---
 
-<header class="nav site-nav">
-  <div class="wrap nav__bar">
+<header class="bar">
+  <div class="wrap bar__in">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="/" aria-label="Panorama Editorial Directory, home">
-      <img src="/img/logo.png" alt="" width="60" height="44" />
+    <a class="brand" href="/" aria-label="Panorama Editorial Directory, home">
+      <img src="/img/logo-light.png" alt="" width="54" height="40" />
+      <span>Editorial Directory<small>Panorama Scholarly Group</small></span>
     </a>
-    <nav class="nav__links" aria-label="Main">
-      {
-        showSearch && (
-          <form class="nsearch nsearch--sheet" action="/directory" method="get" role="search">
-            <label class="sr-only" for="nsearch-sheet">Search the editorial board</label>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" /></svg>
-            <input id="nsearch-sheet" name="q" type="search" placeholder="Search editors, institutions, fields" autocomplete="off" />
-          </form>
-        )
-      }
-      {
-        links.map((l) => (
-          <div class="nav__item">
-            <a class="nav__link" href={l.href} aria-current={active === l.key ? "page" : undefined}>
-              <span class="nav__label">{l.label}</span>
-              <span class="nav__note">{l.note}</span>
-              <span class="nav__chev" aria-hidden="true" />
-            </a>
-          </div>
-        ))
-      }
+    <nav class="bar__links" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={active === l.key ? "page" : undefined}>{l.label}</a>)}
     </nav>
-    <div class="nav__actions">
+    <div class="bar__right">
       {
         showSearch && (
-          <form class="nsearch" action="/directory" method="get" role="search">
-            <label class="sr-only" for="nsearch">Search the editorial board</label>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" /></svg>
-            <input id="nsearch" name="q" type="search" placeholder="Search editors" autocomplete="off" />
+          <form class="qsearch" action="/directory" method="get" role="search">
+            <label class="sr-only" for="qsearch">Search scholars</label>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+            <input id="qsearch" name="q" type="search" placeholder="Search scholars" autocomplete="off" />
           </form>
         )
       }
-      <a class="btn btn--secondary nav__signin" href="/edit" aria-current={active === "edit" ? "page" : undefined}>Sign in</a>
+      <a class="bar__edit" href="/edit" aria-current={active === "edit" ? "page" : undefined}>Edit my profile</a>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
     </button>
+    <div class="sheet" id="sheet">
+      <form action="/directory" method="get" role="search">
+        <label class="sr-only" for="sheet-q">Search scholars</label>
+        <input id="sheet-q" name="q" type="search" placeholder="Name, institution or field" autocomplete="off" />
+        <button type="submit">Search</button>
+      </form>
+      <nav aria-label="Main">
+        {links.map((l) => <a href={l.href} aria-current={active === l.key ? "page" : undefined}>{l.label}<small>{l.note}</small></a>)}
+      </nav>
+      <a class="btn btn--primary" href="/edit">Edit my profile</a>
+    </div>
   </div>
 </header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".bar")!;
+  const toggle = bar.querySelector<HTMLButtonElement>(".bar__toggle")!;
+  const set = (open: boolean) => {
+    bar.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("sheet-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => set(!bar.classList.contains("is-open")));
+  bar.querySelectorAll(".sheet nav a").forEach((a) => a.addEventListener("click", () => set(false)));
+  addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+  matchMedia("(min-width: 901px)").addEventListener("change", () => set(false));
+</script>

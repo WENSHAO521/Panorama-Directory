@@ -126,6 +126,25 @@ export function journalRolesOf(s: Scholar): Record<string, string> {
   return roles;
 }
 
+/** Rank of a role on one journal: editor-in-chief first, the office last. */
+export function journalRoleRank(role: string): number {
+  if (/^(editor-in-chief|chair of the)/i.test(role)) return 0;
+  if (/^co-editor/i.test(role)) return 1;
+  if (/^deputy editor-in-chief/i.test(role)) return 2;
+  if (/^executive/i.test(role)) return 3;
+  if (/associate editor|^deputy/i.test(role)) return 4;
+  if (/editorial board member/i.test(role)) return 5;
+  return 6;
+}
+
+/** The scholar's journals with their role on each, best role first. */
+export function journalAppointments(s: Scholar): { journal: Journal; role: string }[] {
+  const roles = journalRolesOf(s);
+  return journalsOf(s)
+    .map((journal) => ({ journal, role: roles[journal.key] }))
+    .sort((a, b) => journalRoleRank(a.role) - journalRoleRank(b.role));
+}
+
 /** "Current Appointments" -> "Current appointments"; acronyms (ORCID, AI) keep their case. */
 export function sentenceCase(t: string): string {
   return t

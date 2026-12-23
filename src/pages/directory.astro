@@ -1,4 +1,7 @@
 ---
+// Browse every scholar, in the manner of Stanford Profiles: the search and
+// A–Z in a band, filters for role and journal on the left, the members
+// grouped by role on the right. ?q=, ?journal=, ?letter= and ?role= preset it.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DirectoryRow from "../components/DirectoryRow.astro";
 import SearchIndex from "../components/SearchIndex.astro";
@@ -7,116 +10,112 @@ import { getBoard, getScholars, nameInitials, journalsOf, journalRolesOf, ALL_JO
 const board = await getBoard();
 const scholars = await getScholars();
 const total = scholars.length;
-// Only journals that have at least one member here, with their member counts.
-const journalCounts = ALL_JOURNALS.map((j) => ({ ...j, count: scholars.filter((s) => journalsOf(s).includes(j)).length })).filter((j) => j.count);
+// Only journals that have at least one member here, largest first.
+const journalCounts = ALL_JOURNALS.map((j) => ({ ...j, count: scholars.filter((s) => journalsOf(s).includes(j)).length }))
+  .filter((j) => j.count)
+  .sort((a, b) => b.count - a.count);
+const titles = Object.fromEntries(ALL_JOURNALS.map((j) => [j.key, j.title]));
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInitials(s.data.name))));
 ---
 
 <BaseLayout
-  title="Editorial board"
-  description="The editorial board of Panorama Scholarly Group: editors-in-chief, executive and editorial board members, searchable by name, institution and research field."
+  title="Browse scholars"
+  description="Every editor, board member and editorial staff member of the Panorama Scholarly Group journals, searchable by name, institution and research field."
   active="directory"
 >
-  <div class="page">
-    <header class="page-head">
-      <div class="wrap grid grid--top">
-        <div class="span-6">
-          <h1>Editorial board</h1>
-          <p class="t-lead">{total} editors, board members and editorial staff of {journalCounts.length} Panorama journals, listed by editorial role.</p>
-        </div>
-        <div class="span-6 start-7 page-head__search">
-          <label for="directory-search" class="t-label">Search by name, institution or field</label>
-          <div class="searchbox">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-            <input type="search" id="directory-search" autocomplete="off" />
-          </div>
-        </div>
+  <section class="dirband" aria-labelledby="dir-h">
+    <div class="wrap">
+      <h1 id="dir-h">Browse scholars</h1>
+      <div class="bigsearch" role="search">
+        <label class="sr-only" for="directory-search">Search by name, institution or research field</label>
+        <input type="search" id="directory-search" placeholder="Name, institution or field" autocomplete="off" />
+        <button type="button" id="search-btn">Search</button>
       </div>
-    </header>
+      <div class="az" id="alphabet-filter" role="group" aria-label="Name starts with">
+        <span class="az__label">Name</span>
+        <button type="button" data-letter="ALL" aria-pressed="true" class="alpha-btn az__all">All</button>
+        {letters.map((l) => <button type="button" data-letter={l} aria-pressed="false" disabled={!available.has(l)} class="alpha-btn">{l}</button>)}
+      </div>
+    </div>
+  </section>
 
-    <div class="wrap grid grid--top dir">
-      <aside class="span-3 dir__filters" aria-label="Filters">
+  <div class="wrap dir">
+    <aside class="filters" aria-label="Filters">
+      <button type="button" class="filters__toggle" aria-expanded="false">Filter by role and journal <span aria-hidden="true">+</span></button>
+      <div class="filters__body">
         <fieldset>
-          <legend class="t-label">Editorial role</legend>
-          <ul>
-            {
-              board.map((g) => (
-                <li>
-                  <label class="check">
-                    <input type="checkbox" class="tier-box" value={g.key} checked />
-                    <span>{g.title}</span>
-                    <span class="n">{g.members.length}</span>
-                  </label>
-                </li>
-              ))
-            }
-          </ul>
+          <legend>Role</legend>
+          {
+            board.map((g) => (
+              <label class="check">
+                <input type="checkbox" class="tier-box" value={g.key} checked />
+                <span>{g.title}</span>
+                <span class="n">{g.members.length}</span>
+              </label>
+            ))
+          }
         </fieldset>
-
-        <div class="field">
-          <label for="journal-filter">Journal</label>
-          <select id="journal-filter">
-            <option value="">All journals</option>
-            {journalCounts.map((j) => <option value={j.key}>{j.title} ({j.count})</option>)}
-          </select>
-        </div>
-
         <fieldset>
-          <legend class="t-label">Name starts with</legend>
-          <div class="alpha" id="alphabet-filter">
-            <button type="button" data-letter="ALL" aria-pressed="true" class="alpha-btn alpha-btn--all">All</button>
-            {
-              letters.map((l) => (
-                <button type="button" data-letter={l} aria-pressed="false" disabled={!available.has(l)} class="alpha-btn">
-                  {l}
-                </button>
-              ))
-            }
-          </div>
+          <legend>Journal</legend>
+          <label class="check"><input type="radio" name="journal" value="" checked /><span>All journals</span><span class="n">{total}</span></label>
+          {
+            journalCounts.map((j) => (
+              <label class="check">
+                <input type="radio" name="journal" value={j.key} />
+                <span>{j.title}</span>
+                <span class="n">{j.count}</span>
+              </label>
+            ))
+          }
         </fieldset>
-      </aside>
+        <button type="button" class="filters__clear" id="reset-filters">Clear all filters</button>
+      </div>
+    </aside>
 
-      <div class="span-9 dir__list">
-        <p id="result-count" class="dir__count" aria-live="polite">Showing all {total} members</p>
-        {
-          board.map((g) => (
-            <section class="tier" data-tier={g.key} aria-labelledby={`tier-${g.key}`}>
-              <h2 id={`tier-${g.key}`} class="tier__head">
-                {g.title} <span class="tier-count">({g.members.length})</span>
-              </h2>
-              <div class="tier-list">
-                {g.members.map((s) => (
-                  <div class="member" data-id={s.id} data-initials={nameInitials(s.data.name).join("")} data-journals={journalsOf(s).map((j) => j.key).join(" ")} data-roles={JSON.stringify(journalRolesOf(s))} data-role={s.data.role} data-tier={g.key}>
-                    <DirectoryRow scholar={s} />
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))
-        }
-        <div id="empty-state" hidden class="dir__empty">
-          <p>No members match these filters.</p>
-          <button type="button" id="reset-filters" class="btn btn--secondary">Clear all filters</button>
-        </div>
+    <div class="dir__list">
+      <div class="dir__bar"><p id="result-count" class="dir__count" aria-live="polite">Showing all <b>{total}</b> scholars</p></div>
+      {
+        board.map((g) => (
+          <section class="tier" data-tier={g.key} aria-labelledby={`tier-${g.key}`}>
+            <h2 id={`tier-${g.key}`} class="tier__head">
+              {g.title} <span class="tier-count">({g.members.length})</span>
+            </h2>
+            <div class="tier-list">
+              {g.members.map((s) => (
+                <div class="member" data-id={s.id} data-initials={nameInitials(s.data.name).join("")} data-journals={journalsOf(s).map((j) => j.key).join(" ")} data-roles={JSON.stringify(journalRolesOf(s))} data-role={s.data.role} data-tier={g.key}>
+                  <DirectoryRow scholar={s} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+      <div id="empty-state" hidden class="dir__empty">
+        <p>No scholars match these filters.</p>
+        <button type="button" id="reset-filters-2" class="btn btn--secondary">Clear all filters</button>
       </div>
     </div>
   </div>
 
   <SearchIndex />
+  <script type="application/json" id="journal-titles" set:html={JSON.stringify(titles)} />
 </BaseLayout>
 
 <script>
-  import { loadIndex, search } from "../lib/search";
+  import { loadIndex, search, escapeHtml } from "../lib/search";
 
   const input = document.getElementById("directory-search") as HTMLInputElement;
   const count = document.getElementById("result-count")!;
   const empty = document.getElementById("empty-state")!;
   const tiers = [...document.querySelectorAll<HTMLElement>(".tier")];
   const tierBoxes = [...document.querySelectorAll<HTMLInputElement>(".tier-box")];
+  const journalBoxes = [...document.querySelectorAll<HTMLInputElement>('input[name="journal"]')];
   const letterBtns = [...document.querySelectorAll<HTMLButtonElement>(".alpha-btn")];
+  const titles: Record<string, string> = JSON.parse(document.getElementById("journal-titles")!.textContent || "{}");
   const index = loadIndex();
   const members = [...document.querySelectorAll<HTMLElement>(".member")];
+  members.forEach((el) => (el.dataset.orig = el.querySelector(".member-role")!.innerHTML));
   const listOf = new Map(tiers.map((t) => [t.dataset.tier!, t.querySelector<HTMLElement>(".tier-list")!]));
   const byName = new Map(index.map((e) => [e.id, e.name]));
   // Same rules as TIERS and roleRank in src/lib/scholars.ts.
@@ -129,28 +128,34 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
   function placeMembers(journal: string) {
     const placed = members.map((el) => {
       const role = journal ? (JSON.parse(el.dataset.roles!)[journal] ?? el.dataset.role!) : el.dataset.role!;
-      el.querySelector(".member-role")!.textContent = role;
+      el.querySelector(".member-role")!.innerHTML = journal
+        ? `<p class="person__role"><b>${escapeHtml(role)}</b>, <i>${escapeHtml(titles[journal] ?? "")}</i></p>`
+        : el.dataset.orig!;
       return { el, role, tier: journal ? tierOfRole(role) : el.dataset.tier! };
     });
     placed
-      .sort((a, b) => roleRank(a.role) - roleRank(b.role) || byName.get(a.el.dataset.id!)!.localeCompare(byName.get(b.el.dataset.id!)!))
+      .sort((a, b) => roleRank(a.role) - roleRank(b.role) || Number(!a.el.querySelector("img")) - Number(!b.el.querySelector("img")) || byName.get(a.el.dataset.id!)!.localeCompare(byName.get(b.el.dataset.id!)!))
       .forEach((p) => listOf.get(p.tier)?.append(p.el));
   }
   const total = index.length;
   let letter = "ALL";
 
-  const journalSel = document.getElementById("journal-filter") as HTMLSelectElement;
   const params = new URLSearchParams(location.search);
   input.value = params.get("q") ?? "";
-  journalSel.value = params.get("journal") ?? "";
-  if (journalSel.selectedIndex < 0) journalSel.value = "";
+  const j0 = params.get("journal") ?? "";
+  (journalBoxes.find((b) => b.value === j0) ?? journalBoxes[0]).checked = true;
+  const l0 = (params.get("letter") ?? "").toUpperCase();
+  if (letterBtns.some((b) => b.dataset.letter === l0 && !b.disabled)) letter = l0;
+  letterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.letter === letter)));
+  const r0 = params.get("role");
+  if (r0 && tierBoxes.some((b) => b.value === r0)) tierBoxes.forEach((b) => (b.checked = b.value === r0));
 
   function apply() {
     const q = input.value.trim();
     const ranked = search(index, q).map((e) => e.id);
     const rank = new Map(ranked.map((id, i) => [id, i]));
     const activeTiers = new Set(tierBoxes.filter((b) => b.checked).map((b) => b.value));
-    const journal = journalSel.value;
+    const journal = journalBoxes.find((b) => b.checked)?.value ?? "";
     placeMembers(journal);
     let shown = 0;
     for (const tier of tiers) {
@@ -171,11 +176,13 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
       shown += inTier;
     }
     empty.hidden = shown > 0;
-    count.textContent = shown === total ? `Showing all ${total} members` : `Showing ${shown} of ${total} members`;
+    count.innerHTML = shown === total ? `Showing all <b>${total}</b> scholars` : `Showing <b>${shown}</b> of ${total} scholars`;
 
     const url = new URL(location.href);
     q ? url.searchParams.set("q", q) : url.searchParams.delete("q");
     journal ? url.searchParams.set("journal", journal) : url.searchParams.delete("journal");
+    letter !== "ALL" ? url.searchParams.set("letter", letter) : url.searchParams.delete("letter");
+    url.searchParams.delete("role");
     history.replaceState(null, "", url);
   }
 
@@ -187,13 +194,26 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
     }),
   );
   tierBoxes.forEach((b) => b.addEventListener("change", apply));
+  journalBoxes.forEach((b) => b.addEventListener("change", apply));
   input.addEventListener("input", apply);
-  journalSel.addEventListener("change", apply);
-  document.getElementById("reset-filters")!.addEventListener("click", () => {
+  input.addEventListener("keydown", (e) => e.key === "Enter" && input.blur());
+  document.getElementById("search-btn")!.addEventListener("click", () => { apply(); document.querySelector(".dir__list")!.scrollIntoView({ block: "start" }); });
+  const reset = () => {
     input.value = "";
-    journalSel.value = "";
+    journalBoxes[0].checked = true;
     tierBoxes.forEach((b) => (b.checked = true));
     letterBtns[0].click();
+  };
+  document.getElementById("reset-filters")!.addEventListener("click", reset);
+  document.getElementById("reset-filters-2")!.addEventListener("click", reset);
+
+  const filters = document.querySelector<HTMLElement>(".filters")!;
+  const ft = filters.querySelector<HTMLButtonElement>(".filters__toggle")!;
+  ft.addEventListener("click", () => {
+    const open = !filters.classList.contains("is-open");
+    filters.classList.toggle("is-open", open);
+    ft.setAttribute("aria-expanded", String(open));
+    ft.querySelector("span")!.textContent = open ? "−" : "+";
   });
 
   apply();

@@ -1,26 +1,51 @@
 ---
-// One member as a row of the board listing: portrait, name and role,
-// affiliation, ORCID iD. Columns line up across the whole board.
-import { profileUrl, orcidOf, type Scholar } from "../lib/scholars";
+// One scholar as a row: portrait, name, their role on each journal (best
+// first), affiliation, research fields and ORCID iD.
+import { profileUrl, orcidOf, journalAppointments, type Scholar } from "../lib/scholars";
 import Portrait from "./Portrait.astro";
 import orcidSvg from "../assets/brand/orcid.svg?raw";
 
 interface Props {
   scholar: Scholar;
+  /** Smaller row for side columns: no fields or ORCID. */
+  small?: boolean;
+  /** Show only this journal's role (the directory's journal filter, the profile's board list). */
+  journal?: string;
 }
-const { scholar } = Astro.props;
-const { name, nativeName, affiliation, role } = scholar.data;
+const { scholar, small = false, journal } = Astro.props;
+const { name, nativeName, affiliation, role, keywords } = scholar.data;
 const orcid = orcidOf(scholar);
+const appts = journalAppointments(scholar).filter((a) => !journal || a.journal.key === journal);
+const shown = small ? appts.slice(0, 1) : appts.slice(0, 3);
+const fields = keywords.filter((k) => !/editor/i.test(k)).slice(0, 5);
 ---
 
-<article class="drow">
-  <Portrait scholar={scholar} widths={[112, 168]} sizes="56px" class="drow__photo" decorative />
-  <div class="drow__who">
-    <h3><a href={profileUrl(scholar)}>{name}</a>{nativeName && <span lang="zh"> {nativeName}</span>}</h3>
-    <p class="member-role">{role}</p>
+<article class:list={["person", small && "person--sm"]}>
+  <Portrait scholar={scholar} widths={small ? [104, 156] : [144, 216]} sizes={small ? "52px" : "72px"} decorative />
+  <div>
+    <h3 class="person__name"><a href={profileUrl(scholar)}>{name}</a>{nativeName && <span lang="zh">{nativeName}</span>}</h3>
+    <div class="member-role">
+      {
+        shown.length ? (
+          shown.map((a) => (
+            <p class="person__role">
+              <b>{a.role}</b>
+              {!small && <>, <i>{a.journal.title}</i></>}
+            </p>
+          ))
+        ) : (
+          <p class="person__role"><b>{role}</b></p>
+        )
+      }
+    </div>
+    <p class="person__aff">{affiliation}</p>
+    {!small && fields.length > 0 && <p class="person__kw">{fields.join(" · ")}</p>}
   </div>
-  <p class="drow__aff">{affiliation}</p>
-  <p class="drow__id">
-    {orcid && <a href={orcid.href} rel="noopener" title={`ORCID: ${orcid.value}`}><span class="idmark" set:html={orcidSvg} />{orcid.value}</a>}
-  </p>
+  {
+    !small && orcid && (
+      <p class="person__id">
+        <a href={orcid.href} rel="noopener" title={`ORCID iD ${orcid.value}`}><span class="idmark" set:html={orcidSvg} /><span class="sr-only">ORCID iD</span></a>
+      </p>
+    )
+  }
 </article>

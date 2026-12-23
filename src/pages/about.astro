@@ -14,16 +14,15 @@ const facts = [
   description="Panorama Scholarly Group is an independent academic publishing initiative supporting open scholarly communication through transparent editorial practice."
   active="about"
 >
-  <div class="page">
-    <header class="page-head">
+      <header class="page-head">
       <div class="wrap">
         <h1>About Panorama Scholarly Group</h1>
         <p class="t-lead">An independent academic publisher of open-access journals in the humanities, social sciences and medicine, run from Hong Kong.</p>
       </div>
     </header>
 
-    <div class="wrap grid grid--top page-body">
-      <div class="span-7 prose">
+    <div class="wrap page-body split">
+      <div class="prose">
         <p>
           Panorama Scholarly Group (PSG) is an independent academic publishing initiative dedicated to supporting open scholarly communication through transparent editorial practice, responsible peer review, and distributed digital publishing workflows.
         </p>
@@ -37,15 +36,14 @@ const facts = [
           PSG supports open access dissemination and maintains publication policies relating to peer review, publication ethics, correction practices, and editorial accountability. Selected journals within the group hold ISSNs assigned through the German ISSN Centre, while administrative and operational functions are coordinated through Hong Kong.
         </p>
       </div>
-      <aside class="span-4 start-9 aside-card">
-        <dl class="pfacts-list">
+      <aside class="side-box facts">
+        <dl>
           {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
         </dl>
-        <div class="btn-row btn-row--stack">
-          <a class="btn btn--primary" href="/directory">Search the board</a>
+        <div class="btn-col">
+          <a class="btn btn--primary" href="/directory">Browse scholars</a>
           <a class="btn btn--secondary" href="https://panorama-sg.com/" rel="noopener">Visit panorama-sg.com</a>
         </div>
       </aside>
     </div>
-  </div>
 </BaseLayout>
