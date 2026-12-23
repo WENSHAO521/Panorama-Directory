@@ -9,7 +9,7 @@
   if (!window.CMS) return;
   var h = window.h;
 
-  // Mirrors ALL_JOURNALS and the cover cloth colours in src/lib/scholars.ts.
+  // Mirrors ALL_JOURNALS in src/lib/scholars.ts.
   var JOURNALS = [
     "AI & Future Society",
     "Journal of Engineering Systems and Applications",
@@ -29,31 +29,52 @@
     "Three Teachings Studies",
     "Silence",
   ];
-  var CLOTH = {
-    "Global Review of Humanities, Arts, and Society": "#d9cfbf",
-    "Health Nexus": "#1f4a4a",
-    Silence: "#e8e6e1",
-    "Journal of Social Cognition and Communication": "#0f1a33",
-  };
   function key(t) {
     return String(t || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
   }
   var BY_KEY = {};
   JOURNALS.forEach(function (j) { BY_KEY[key(j)] = j; });
 
-  // Journals named exactly by an appointment card title (or its entries).
-  function journalsOf(d) {
-    var found = {};
+  // Mirrors journalRoleRank in src/lib/scholars.ts.
+  function rank(role) {
+    if (/^(editor-in-chief|chair of the)/i.test(role)) return 0;
+    if (/^co-editor/i.test(role)) return 1;
+    if (/^deputy editor-in-chief/i.test(role)) return 2;
+    if (/^executive/i.test(role)) return 3;
+    if (/associate editor|^deputy/i.test(role)) return 4;
+    if (/editorial board member/i.test(role)) return 5;
+    return 6;
+  }
+
+  // Journals named exactly by an appointment card title (or its entries),
+  // with the role held on each, best role first.
+  function appointments(d) {
+    var roles = {};
     (d.sections || []).forEach(function (sec) {
-      (sec.items || []).forEach(function (item) {
-        if (item.type !== "card") return;
-        [item.title].concat((item.entries || []).map(function (e) { return e.title; })).forEach(function (t) {
-          var j = BY_KEY[key(t)];
-          if (j) found[j] = true;
-        });
+      ((sec && sec.items) || []).forEach(function (item) {
+        if (!item || item.type !== "card") return;
+        [[item.title, (item.meta || [])[0]]]
+          .concat((item.entries || []).map(function (e) { return [e.title, e.meta]; }))
+          .forEach(function (pair) {
+            var j = BY_KEY[key(pair[0])];
+            if (j && !(j in roles)) roles[j] = pair[1] || d.role || "";
+          });
       });
     });
-    return JOURNALS.filter(function (j) { return found[j]; });
+    return JOURNALS.filter(function (j) { return j in roles; })
+      .map(function (j) { return { journal: j, role: roles[j] }; })
+      .sort(function (a, b) { return rank(a.role) - rank(b.role); });
+  }
+
+  // "Current Appointments" -> "Current appointments"; acronyms keep their case.
+  function sentenceCase(t) {
+    return t.split(" ").map(function (w, i) {
+      return i === 0 || /^[A-Z0-9]{2,}$/.test(w) || /^[A-Z][a-z]*[A-Z]/.test(w) ? w : w.toLowerCase();
+    }).join(" ");
+  }
+  function titleOf(sec) { return sentenceCase(sec.title || "Areas of expertise"); }
+  function idShort(label) {
+    return label === "Web of Science ResearcherID" ? "Web of Science" : String(label || "").replace(/ Profile$/, "");
   }
 
   // *Journal* → <i>Journal</i>, the venue convention used in the content files.
@@ -63,6 +84,12 @@
       .map(function (part, i) {
         return /^\*[^*]+\*$/.test(part) ? h("i", { key: i }, part.slice(1, -1)) : part;
       });
+  }
+
+  // First and last name, without a nickname in brackets (Portrait.astro).
+  function initials(name) {
+    var words = String(name || "").replace(/\(.*?\)/g, " ").trim().split(/\s+/);
+    return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : "")).toUpperCase();
   }
 
   function slugOf(entry, name) {
@@ -76,67 +103,48 @@
       .replace(/^-|-$/g, "");
   }
 
-  function heading(kicker, title, count) {
-    return h(
-      "div",
-      { className: "sec-head" },
-      kicker ? h("p", { className: "kicker" }, kicker) : null,
-      h("h2", null, title, count !== undefined ? h("span", { className: "count" }, "(" + count + ")") : null)
-    );
+  function heading(title, count) {
+    return h("h2", { className: "psec__head" }, title, count !== undefined ? h("span", { className: "psec__n" }, count) : null);
   }
 
   function publication(item, i) {
     var link = item.link || {};
-    return h(
-      "li",
-      { className: "pub", key: i },
-      h("span", { className: "pub-label" }, item.label),
-      h(
-        "div",
-        { className: "pub-body" },
+    return h("li", { key: i },
+      h("span", { className: "pubs__label" }, item.label),
+      h("div", null,
         h("h3", null, item.title || "未填写题目"),
         item.authors ? h("p", null, italics(item.authors)) : null,
-        item.venue ? h("p", { className: "venue" }, italics(item.venue)) : null,
-        link.href ? h("a", { className: "link", href: link.href }, link.text || link.href) : null
+        item.venue ? h("p", { className: "pubs__venue" }, italics(item.venue)) : null,
+        link.href ? h("a", { className: "pubs__link", href: link.href }, link.text || link.href) : null
       )
     );
   }
 
   function card(item, i) {
-    return h(
-      "div",
-      { className: "card" + (item.centered ? " centered" : ""), key: i },
+    return h("div", { className: "pcard" + (item.centered ? " pcard--centre" : ""), key: i },
       item.title ? h("h3", null, item.title) : null,
       item.entries && item.entries.length
-        ? h("dl", null, item.entries.map(function (e, j) {
-            return h("div", { key: j }, h("dt", null, e.title), h("dd", null, e.meta));
-          }))
+        ? h("dl", null, item.entries.map(function (e, j) { return h("div", { key: j }, h("dt", null, e.title), h("dd", null, e.meta)); }))
         : null,
-      (item.meta || []).map(function (m, j) { return h("p", { className: "card-meta", key: j }, italics(m)); }),
-      (item.text || []).map(function (t, j) { return h("p", { className: "card-text", key: j }, italics(t)); }),
-      item.list && item.list.length
-        ? h("ul", null, item.list.map(function (t, j) { return h("li", { key: j }, italics(t)); }))
-        : null
+      (item.meta || []).map(function (m, j) { return h("p", { className: "pcard__meta", key: "m" + j }, italics(m)); }),
+      (item.text || []).map(function (t, j) { return h("p", { key: "t" + j }, italics(t)); }),
+      item.list && item.list.length ? h("ul", null, item.list.map(function (t, j) { return h("li", { key: j }, italics(t)); })) : null
     );
   }
 
   function section(sec, i) {
-    var items = (sec.items || []).filter(Boolean);
-    if (!items.length) return null;
+    var items = sec.items.filter(Boolean);
     var list = sec.layout === "list";
-    var cols = sec.columns === 3 || sec.compact ? 3 : 2;
-    return h(
-      "section",
-      { className: "sec", key: i },
-      heading(sec.eyebrow || "Research Focus", sec.title || "Areas of Expertise", list ? items.length : undefined),
+    return h("section", { className: "psec", key: i },
+      heading(titleOf(sec), list ? items.length : undefined),
       list
         ? h("ol", { className: "pubs" }, items.map(function (it, j) { return it.type === "publication" ? publication(it, j) : null; }))
-        : h("div", { className: "cards cols-" + cols }, items.map(function (it, j) { return it.type === "card" ? card(it, j) : null; }))
+        : h("div", { className: "pcards" + (sec.columns === 3 || sec.compact ? " pcards--3" : "") }, items.map(function (it, j) { return it.type === "card" ? card(it, j) : null; }))
     );
   }
 
   function fact(label, value, k) {
-    return h("div", { className: "fact", key: k }, h("dt", null, label), h("dd", null, value));
+    return h("div", { key: k }, h("dt", null, label), h("dd", null, value));
   }
 
   var ScholarProof = createClass({
@@ -145,70 +153,60 @@
       var d = entry.get("data").toJS();
       var photo = d.photo ? this.props.getAsset(d.photo) : null;
       var photoUrl = photo ? photo.toString() : "";
-      var journals = journalsOf(d);
-      var slug = slugOf(entry, d.name);
-      var anchors = [{ t: "Biography" }].concat(
-        (d.sections || []).filter(function (s) { return s && (s.items || []).length; }).map(function (s) { return { t: s.title || "Areas of Expertise" }; })
-      );
+      var appts = appointments(d);
+      var ids = (d.identifiers || []).filter(function (id) { return id && id.label; });
+      var secs = (d.sections || []).filter(function (s) { return s && (s.items || []).filter(Boolean).length; });
+      var fields = (d.keywords || []).filter(function (k) { return k && !/editor/i.test(k); });
+      var tabs = [{ t: "Biography" }].concat(secs.map(function (s) {
+        return { t: titleOf(s), n: s.layout === "list" ? s.items.length : undefined };
+      }));
 
-      var facts = [fact("Position", d.role || "—", "p"), fact("Affiliation", d.affiliation || "—", "a")];
-      if (journals.length) {
-        facts.push(
-          fact(journals.length === 1 ? "Journal" : "Journals", journals.map(function (j) {
-            return h("p", { className: "journal", key: j }, h("span", { className: "cloth", style: { background: CLOTH[j] || "#0e2a47" } }), h("i", null, j));
-          }), "j")
-        );
-      }
-      (d.identifiers || []).forEach(function (id, i) {
-        facts.push(fact(id.label, h("a", { className: "link idnum", href: id.href }, id.label === "ORCID" ? h("span", { className: "orcid" }) : null, id.value), "id" + i));
-      });
-      if (d.email) facts.push(fact("Email", h("a", { className: "link", href: "mailto:" + d.email }, d.email), "e"));
-
-      return h(
-        "div",
-        { className: "proof" },
-        h(
-          "div",
-          { className: "slip" },
+      return h("div", { className: "proof" },
+        h("div", { className: "slip" },
           h("span", { className: "slip-tag" }, "校样"),
-          h("span", { className: "slip-url" }, "/board/" + (slug || "…")),
+          h("span", { className: "slip-url" }, "/board/" + (slugOf(entry, d.name) || "…")),
           h("span", { className: "slip-note" }, "发布后约 1–2 分钟上线")
         ),
-        h(
-          "div",
-          { className: "page" },
-          h(
-            "aside",
-            { className: "aside" },
-            h("div", { className: "photo" + (photoUrl ? "" : " empty"), style: photoUrl ? { backgroundImage: "url(" + photoUrl + ")" } : null }),
-            h("dl", { className: "facts" }, facts)
+        h("div", { className: "page" },
+          h("header", { className: "phead" },
+            h("div", { className: "portrait" + (photoUrl ? "" : " empty"), style: photoUrl ? { backgroundImage: 'url("' + photoUrl + '")' } : null }, photoUrl ? null : initials(d.name)),
+            h("div", { className: "phead__text" },
+              h("h1", null, d.name || "姓名", d.nativeName ? h("span", { lang: "zh" }, d.nativeName) : null),
+              h("p", { className: "phead__role" }, appts.length
+                ? appts.map(function (a) { return h("span", { key: a.journal }, h("b", null, a.role), ", ", h("i", null, a.journal)); })
+                : h("span", null, h("b", null, d.role || "职位"))),
+              h("p", { className: "phead__aff" }, d.headline || d.affiliation || "单位"),
+              fields.length ? h("ul", { className: "tags" }, fields.map(function (k, i) { return h("li", { key: i }, k); })) : null,
+              d.email || ids.length
+                ? h("div", { className: "phead__ids" },
+                    d.email ? h("span", { className: "btn btn--primary" }, "Email") : null,
+                    ids.map(function (id, i) {
+                      return h("span", { className: "btn", key: i }, id.label === "ORCID" ? h("span", { className: "orcid" }, "iD") : null, idShort(id.label));
+                    }))
+                : null
+            )
           ),
-          h(
-            "div",
-            { className: "main" },
-            h(
-              "header",
-              { className: "head" },
-              h("p", { className: "kicker" }, d.role || "职位"),
-              h("h1", null, d.name || "姓名", d.nativeName ? h("span", { className: "native", lang: "zh" }, d.nativeName) : null),
-              h("p", { className: "aff" }, d.headline || d.affiliation || "单位"),
-              d.keywords && d.keywords.length
-                ? h("ul", { className: "tags" }, d.keywords.map(function (k, i) { return h("li", { key: i }, k); }))
-                : null,
-              h(
-                "div",
-                { className: "actions" },
-                d.email ? h("span", { className: "btn" }, "Contact researcher") : null,
-                h("ul", { className: "anchors" }, anchors.map(function (a, i) { return h("li", { key: i }, a.t); }))
+          tabs.length > 1
+            ? h("ul", { className: "ptabs" }, tabs.map(function (t, i) { return h("li", { key: i }, t.t, t.n !== undefined ? h("span", null, t.n) : null); }))
+            : null,
+          h("div", { className: "pbody" },
+            h("div", { className: "pmain" },
+              h("section", { className: "psec" },
+                heading("Biography"),
+                d.body ? h("div", { className: "prose" }, this.props.widgetFor("body")) : h("p", { className: "none" }, "还没有个人简介")
+              ),
+              secs.map(section)
+            ),
+            h("aside", { className: "pside" },
+              h("div", { className: "box" },
+                h("h2", null, "Details"),
+                h("dl", null,
+                  fact("Affiliation", d.affiliation || "单位", "a"),
+                  d.email ? fact("Email", h("a", { href: "mailto:" + d.email }, d.email), "e") : null,
+                  ids.map(function (id, i) { return fact(idShort(id.label), h("a", { href: id.href }, id.value), "id" + i); })
+                )
               )
-            ),
-            h(
-              "section",
-              { className: "sec" },
-              heading("Profile", "Biography"),
-              d.body ? h("div", { className: "bio" }, this.props.widgetFor("body")) : h("p", { className: "bio empty" }, "还没有个人简介")
-            ),
-            (d.sections || []).map(section)
+            )
           )
         )
       );

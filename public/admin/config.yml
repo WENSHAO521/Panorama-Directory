@@ -47,7 +47,7 @@ collections:
   - name: scholars
     label: 学者
     label_singular: 学者
-    description: 每位学者一页，发布在 /board/<文件名>。保存后约 1–2 分钟网站自动更新。
+    description: 每位学者有一个公开的个人页。修改发布后约 1–2 分钟在网站上线。
     folder: src/content/scholars
     extension: md
     format: frontmatter
@@ -81,7 +81,7 @@ collections:
         widget: number
         value_type: int
         default: 99
-        hint: 数字越小越靠前；最小的三位显示在首页“Featured Scholars”。
+        hint: 数字越小越靠前。首页先显示有照片的主编，共四位。
       - name: role
         label: 职位
         widget: string
@@ -90,7 +90,7 @@ collections:
           含 “Editorial Board Member” → 编委；其他 → 编辑部与研究。
       - { name: affiliation, label: 单位, widget: string }
       - { name: headline, label: 个人页副标题, widget: string, required: false, hint: 与单位不同时显示在个人页姓名下方，可留空。 }
-      - { name: photo, label: 照片, widget: image, choose_url: false, required: false, hint: 建议竖版人像，网站统一按 4:5 居中裁切；留空则显示空白头像。 }
+      - { name: photo, label: 照片, widget: image, choose_url: false, required: false, hint: 建议竖版人像，网站统一按 4:5 居中裁切；留空则显示姓名首字母。 }
       - { name: summary, label: 简介（一两句）, widget: text, hint: 显示在名录卡片和搜索结果里。 }
       - { name: keywords, label: 研究方向关键词, widget: list, hint: 用英文逗号分隔，例如 Dance Education, Choreography }
       - name: email
