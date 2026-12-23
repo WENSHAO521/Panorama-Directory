@@ -1,208 +1,116 @@
 ---
-import { Image } from "astro:assets";
+// Home: who edits the Panorama journals. The editors-in-chief first, then
+// each journal's board with its editor-in-chief, then research fields.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Portrait from "../components/Portrait.astro";
-import Masthead from "../components/Masthead.astro";
-import { getScholars, getBoard, journalsOf, journalRolesOf, orcidOf, profileUrl, ALL_JOURNALS } from "../lib/scholars";
-import orcidSvg from "../assets/brand/orcid.svg?raw";
-import clarivateSvg from "../assets/brand/clarivate.svg?raw";
+import { getScholars, getBoard, journalAppointments, journalsOf, nameInitials, profileUrl, ALL_JOURNALS } from "../lib/scholars";
 
 const scholars = await getScholars();
 const board = await getBoard();
-const allChiefs = board.find((g) => g.key === "chief")?.members ?? [];
-// One row of four: members with a photo first, editors-in-chief before co- and deputy editors.
-const chiefs = [...allChiefs]
-  .sort(
-    (a, b) =>
-      Number(!a.data.photo) - Number(!b.data.photo) ||
-      Number(!/^editor-in-chief/i.test(a.data.role)) - Number(!/^editor-in-chief/i.test(b.data.role)) ||
-      a.data.order - b.data.order,
-  )
-  .slice(0, 4);
 
 // Journals with a board here, largest first.
-const journals = ALL_JOURNALS.map((j) => ({ ...j, count: scholars.filter((s) => journalsOf(s).includes(j)).length }))
+const isChief = (role: string) => /^editor-in-chief/i.test(role);
+const journals = ALL_JOURNALS.map((j) => {
+  const members = scholars.filter((s) => journalsOf(s).includes(j));
+  const leads = members.filter((s) => journalAppointments(s).some((a) => a.journal.key === j.key && isChief(a.role)));
+  return { ...j, count: members.length, leads };
+})
   .filter((j) => j.count)
   .sort((a, b) => b.count - a.count);
-const shownJournals = journals.slice(0, 5);
-const mastheadJournal = journals.find((j) => j.key === "health-nexus") ?? journals[0];
 
-// The member shown in the profile mock: the first editor-in-chief with a photo, IDs and appointments.
-const sample = chiefs.find((s) => s.data.identifiers?.length && Object.keys(journalRolesOf(s)).length) ?? chiefs[0];
-const sampleRoles = Object.entries(journalRolesOf(sample)).map(([k, role]) => ({ title: ALL_JOURNALS.find((j) => j.key === k)!.title, role }));
+// Editors-in-chief of a journal: members with a photo first, then by home-page order.
+const chiefs = scholars
+  .map((s) => ({ s, on: journalAppointments(s).filter((a) => isChief(a.role)) }))
+  .filter((c) => c.on.length)
+  .sort((a, b) => Number(!a.s.data.photo) - Number(!b.s.data.photo) || a.s.data.order - b.s.data.order)
+  .slice(0, 4);
+const chiefCount = board.find((g) => g.key === "chief")?.members.length ?? 0;
 
 // Research fields ranked by how many members list them.
 const fieldCounts = new Map<string, { label: string; n: number }>();
 for (const s of scholars)
   for (const k of s.data.keywords) {
     if (/editor/i.test(k)) continue;
-    const key = k.toLowerCase();
-    const e = fieldCounts.get(key) ?? { label: k, n: 0 };
+    const e = fieldCounts.get(k.toLowerCase()) ?? { label: k, n: 0 };
     e.n++;
-    fieldCounts.set(key, e);
+    fieldCounts.set(k.toLowerCase(), e);
   }
 const fields = [...fieldCounts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
-const topFields = fields.slice(0, 8);
-const topMax = topFields[0]?.n ?? 1;
 const institutions = new Set(scholars.map((s) => s.data.affiliation)).size;
 
-const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const available = new Set(scholars.flatMap((s) => nameInitials(s.data.name)));
+const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
 ---
 
 <BaseLayout
   title="Panorama Editorial Directory: the editors of Panorama journals"
   description={`Search the ${scholars.length} editors and board members of Panorama Scholarly Group's journals by name, institution or research field.`}
   active="home"
-  moments
 >
-  <section class="hero hero--photo" data-enter data-calm="left" aria-labelledby="hero-h">
-    <picture class="hero__pic">
-      <source media="(max-width: 1023px)" srcset="/img/hero-wall-phone.webp" width="1080" height="1200" />
-      <img class="hero__bg" src="/img/hero-wall.webp" width="1920" height="1200" alt="Portraits of six board members" style="--ly-pos: 100% 0%; --ly-pos-phone: 50% 0%" fetchpriority="high" data-source="client" data-subject="board members" />
-    </picture>
-    <div class="wrap">
-      <div class="hero-text">
-        <div class="hero__text">
-          <h1 id="hero-h">Editorial directory of Panorama journals</h1>
-          <p class="hero__lead">The {scholars.length} editors and board members behind {journals.length} Panorama journals, with their institutions, research fields and ORCID iDs.</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href="/directory">Search the board<Fragment set:html={arrow} /></a>
-            <a class="btn btn--secondary" href="#chiefs">See the editors-in-chief</a>
-          </div>
-        </div>
-      </div>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__in">
+      <h1 id="hero-h">The editors and editorial boards of Panorama journals</h1>
+      <p class="t-lead">{scholars.length} scholars from {institutions} institutions serve on the boards of {journals.length} journals published by Panorama Scholarly Group.</p>
+      <form class="bigsearch" action="/directory" method="get" role="search">
+        <label class="sr-only" for="home-q">Search by name, institution or research field</label>
+        <input id="home-q" name="q" type="search" placeholder="Name, institution or field" autocomplete="off" />
+        <button type="submit">Search</button>
+      </form>
+      <nav class="az" aria-label="Browse by first letter of a name">
+        <span class="az__label">Browse by name</span>
+        {letters.map((l) => (available.has(l) ? <a href={`/directory?letter=${l}`}>{l}</a> : <span class="off" aria-hidden="true">{l}</span>))}
+      </nav>
     </div>
   </section>
 
-  <section class="section" id="journals" style="--hm: 2" aria-labelledby="journals-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="journals-h">Journals and their boards</h2>
-        <p>Each board lists its members by role, from the editors-in-chief down to the assistant editors.</p>
-      </div>
-      <div class="grid grid--top">
-        <ul class="rows jrows span-5">
-          {
-            shownJournals.map((j) => (
-              <li>
-                <a class="rows__name" href={`/directory?journal=${j.key}`}>{j.title}</a>
-                <p>{j.count} board members</p>
-              </li>
-            ))
-          }
-          <li class="jrows__all"><a class="link" href="/directory">All {journals.length} journals in the directory</a></li>
-        </ul>
-        <Masthead journal={mastheadJournal} scholars={scholars} class="span-6 start-7" />
-      </div>
-    </div>
-  </section>
-
-  <section class="section statement" id="about" data-moment="word-highlight" aria-label="About the directory">
-    <div class="wrap">
-      <p class="t-label">About the directory</p>
-      <p class="mo-wh__text">Panorama Scholarly Group publishes journals in the humanities, health and communication. Every paper is handled by an editor from these boards, and every editor has <strong>a public page</strong> with their institution and ORCID iD.</p>
-      <dl class="stats">
-        <div><dt>Journals</dt><dd class="t-stat">{journals.length}</dd></div>
-        <div><dt>Board members</dt><dd class="t-stat">{scholars.length}</dd></div>
-        <div><dt>Institutions</dt><dd class="t-stat">{institutions}</dd></div>
-        <div><dt>Research fields</dt><dd class="t-stat">{fields.length}</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="section ground-surface" id="chiefs" aria-labelledby="chiefs-h">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <h2 id="chiefs-h">Editors-in-chief of the journals</h2>
-          <p>{allChiefs.length} editors-in-chief and co-editors lead the journals. Four of them, with their institutions and ORCID iDs.</p>
-        </div>
-        <a class="link" href="/directory">See all {allChiefs.length} editors-in-chief</a>
-      </div>
-      <div class="grid">
+  <div class="wrap home">
+    <section class="part" aria-labelledby="chiefs-h">
+      <div class="part__head"><h2 id="chiefs-h">Editors-in-chief</h2><a href="/directory?role=chief">See all {chiefCount}</a></div>
+      <ul class="chiefs">
         {
-          chiefs.map((s) => {
-            const orcid = orcidOf(s);
-            return (
-              <a class="tile tile--portrait span-3" href={profileUrl(s)}>
-                <div class="tile__media">
-                  <Portrait scholar={s} widths={[320, 480, 640]} sizes="(min-width: 1024px) 300px, 45vw" decorative />
-                </div>
-                <p class="t-label role">{s.data.role}</p>
-                <div class="tile__head"><h3>{s.data.name}</h3></div>
-                <p class="aff">{s.data.affiliation}</p>
-                {orcid && <p class="orcid">ORCID {orcid.value}</p>}
-              </a>
-            );
-          })
+          chiefs.map(({ s, on }) => (
+            <li>
+              <Portrait scholar={s} widths={[180, 270, 540]} sizes="(min-width: 641px) 270px, 45vw" decorative />
+              <h3><a href={profileUrl(s)}>{s.data.name}</a></h3>
+              {on.map((a) => <p><i>{a.journal.title}</i></p>)}
+              <p class="muted">{s.data.affiliation}</p>
+            </li>
+          ))
         }
-      </div>
-    </div>
-  </section>
+      </ul>
+    </section>
 
-  <section class="section ground-surface" id="profile" aria-labelledby="profile-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="profile-h">A profile page for every member</h2>
-        <p>Affiliation, research fields, ORCID and Web of Science IDs and each journal appointment. Members keep their own page up to date.</p>
-      </div>
-      <a class="frame pf-frame" href={profileUrl(sample)} data-visual aria-label={`The profile page of ${sample.data.name}`}>
-        <div class="pf" data-ui="profile">
-          <div class="pf__bar"><p>profiles.panorama-sg.com/board/{sample.id}</p></div>
-          <div class="pf__body">
-            {sample.data.photo && <Image class="pf__photo" src={sample.data.photo} alt="" widths={[200, 400]} sizes="200px" loading="lazy" />}
-            <div class="pf__main">
-              <p class="t-label">{sample.data.role}</p>
-              <p class="pf__name">{sample.data.name}</p>
-              <p class="pf__aff">{sample.data.affiliation}</p>
-              <ul class="pf__tags">{sample.data.keywords.filter((k) => !/editor/i.test(k)).slice(0, 5).map((k) => <li>{k}</li>)}</ul>
-              <ul class="pf__ids">
-                {
-                  sample.data.identifiers?.slice(0, 2).map((id) => (
-                    <li>
-                      <span class="pf__mark" set:html={id.label === "ORCID" ? orcidSvg : clarivateSvg} />
-                      {id.value}
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-            <div class="pf__side">
-              <p class="t-label">Current appointments</p>
-              <ul class="pf__appts">{sampleRoles.slice(0, 3).map((r) => <li><span><i>{r.title}</i></span><span>{r.role}</span></li>)}</ul>
-            </div>
-          </div>
-        </div>
-      </a>
-    </div>
-  </section>
+    <section class="part" id="journals" aria-labelledby="journals-h">
+      <div class="part__head"><h2 id="journals-h">Editorial boards by journal</h2><a href="/directory">All {scholars.length} scholars</a></div>
+      <ul class="jlist">
+        {
+          journals.map((j) => (
+            <li>
+              <a href={`/directory?journal=${j.key}`}>
+                <span class="jlist__main">
+                  <b>{j.title}</b>
+                  {j.leads.length > 0 && <small>Editor-in-Chief: {j.leads.map((s) => s.data.name).join(", ")}</small>}
+                </span>
+                <span class="jlist__n">{j.count} members</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-  <section class="section" id="fields" aria-labelledby="fields-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="fields-h">Research fields on the board</h2>
-        <p>{fields.length} fields in all, ranked by how many members work in each.</p>
+    <section class="part" id="fields" aria-labelledby="fields-h">
+      <div class="part__head"><h2 id="fields-h">Research fields</h2></div>
+      <p class="fields">{fields.slice(0, 20).map((f) => <a class="chip" href={q(f.label)}>{f.label}<span>{f.n}</span></a>)}</p>
+    </section>
+
+    <div class="note-band">
+      <div>
+        <h2>Are you on a board?</h2>
+        <p>Sign in with your email to update your profile, photo and publications. The editorial office reviews every change.</p>
       </div>
-      <div class="grid grid--top">
-        <div class="span-5 stack-4 fields__text">
-          <p>Board members come from {institutions} universities, hospitals and institutes across Asia, Europe and North America, from Kookmin and Hanyang to Leiden and Liverpool.</p>
-          <p>Search a field in the directory to see everyone who works in it.</p>
-          <div><a class="link" href={`/directory?q=${encodeURIComponent(topFields[0]?.label ?? "")}`}>Members working in {topFields[0]?.label}</a></div>
-        </div>
-        <div class="frame chart span-6 start-7" data-visual role="img" aria-label={`The eight largest research fields: ${topFields.map((f) => `${f.label}, ${f.n} members`).join("; ")}`}>
-          <ul class="fieldrows">
-            {
-              topFields.map((f) => (
-                <li>
-                  <span>{f.label}</span>
-                  <span class="n">{f.n} members</span>
-                  <span class="bar" style={`--w:${(f.n / topMax) * 100}%`} aria-hidden="true" />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
+      <div><a class="btn btn--primary" href="/edit">Edit my profile</a></div>
     </div>
-  </section>
+  </div>
 </BaseLayout>

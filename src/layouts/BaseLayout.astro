@@ -1,8 +1,6 @@
 ---
-// Every page: the design kit (public/kit, from the taste-skill design system)
-// with the site's palette and type, the fixed nav, and the closing footer.
-// Pages put their sections straight into <main>: a <section> there is one or
-// two screens tall (the kit's rhythm), a <div class="page"> is as tall as it holds.
+// Every page: the navy bar, the page's content, the footer. The look is
+// src/styles/site.css, modelled on university scholar directories.
 import "../styles/global.css";
 import "../styles/site.css";
 import Nav from "../components/Nav.astro";
@@ -11,33 +9,29 @@ import Footer from "../components/Footer.astro";
 interface Props {
   title: string;
   description: string;
-  active?: "home" | "directory" | "about" | "contact" | "edit";
+  active?: "home" | "directory" | "journals" | "about" | "contact" | "edit";
   image?: string;
   type?: "website" | "profile";
-  /** The word-highlight moment on the home page. */
-  moments?: boolean;
 }
 
-const { title, description, active, image, type = "website", moments = false } = Astro.props;
+const { title, description, active, image, type = "website" } = Astro.props;
 const fullTitle = active === "home" ? title : `${title} | Panorama Editorial Directory`;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), Astro.site);
 const ogImage = new URL(image ?? "/img/share.jpg", Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-type="service" data-radius="soft" data-buttons="solid" data-motion>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/assets/logos/favicon.png" type="image/png" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <link rel="preload" href="/assets/fonts/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="site-kind" content="other" />
-    <meta name="page-type" content="service" />
+    <link rel="preload" href="/assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#17457f" />
     <meta property="og:site_name" content="Panorama Editorial Directory" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
@@ -45,37 +39,6 @@ const ogImage = new URL(image ?? "/img/share.jpg", Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="/kit/system.css" />
-    <link rel="stylesheet" href="/kit/ui/cards.css" />
-    <link rel="stylesheet" href="/kit/motion/motion.css" />
-    <link rel="stylesheet" href="/kit/backgrounds/backgrounds.css" />
-    <link rel="stylesheet" href="/kit/layout/layout.css" />
-    <link rel="stylesheet" href="/kit/icons/icon.css" />
-    <style is:inline>
-      :root {
-        --p-bg: #ffffff; --p-surface: #f1f3f6; --p-ink: #111722; --p-muted: #686d75;
-        --p-accent: #0e2a47; --p-accent-ink: #ffffff; --p-action: #0e2a47; --p-action-ink: #ffffff;
-        --p-inv-bg: #111722; --p-inv-surface: #1e242f; --p-inv-ink: #ffffff; --p-inv-muted: #9b9ea3;
-        --p-inv-accent: #ffffff; --p-inv-accent-ink: #111722; --p-inv-action: #ffffff; --p-inv-action-ink: #111722;
-        --font-display: "Manrope", system-ui, sans-serif;
-        --font-text: "Manrope", system-ui, sans-serif;
-        --display-weight: 400;
-        --display-tracking: -0.035em;
-        --display-tracking-xl: -0.045em;
-        --ly-scale: 0.97;
-      }
-    </style>
-    <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-    {
-      moments && (
-        <>
-          <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-          <link rel="modulepreload" href="/kit/moments/moments.js" />
-          <link rel="modulepreload" href="/kit/moments/lib.js" />
-          <link rel="modulepreload" href="/kit/moments/word-highlight/moment.js" />
-        </>
-      )
-    }
     <slot name="head" />
   </head>
   <body>
@@ -84,8 +47,5 @@ const ogImage = new URL(image ?? "/img/share.jpg", Astro.site);
       <slot />
     </main>
     <Footer />
-    <script is:inline type="module" src="/kit/system.js"></script>
-    <script is:inline type="module" src="/kit/motion/motion.js"></script>
-    <script is:inline type="module" src="/kit/layout/layout.js"></script>
   </body>
 </html>

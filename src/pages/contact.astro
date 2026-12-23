@@ -25,42 +25,40 @@ const channels = [
   description="Contact the Panorama Scholarly Group directory administration, partnerships team or general office."
   active="contact"
 >
-  <div class="page">
-    <header class="page-head">
+      <header class="page-head">
       <div class="wrap">
         <h1>Contact the editorial office</h1>
         <p class="t-lead">Three addresses, each read by the team that handles it. Board members can also change their own profile online.</p>
       </div>
     </header>
 
-    <div class="wrap page-body contact">
-      <div class="grid">
+    <div class="wrap page-body">
+      <div class="cards3">
         {
           channels.map((c) => (
-            <article class="pcard span-4 contact-card">
+            <article class="card">
               <h2>{c.title}</h2>
               <p>{c.text}</p>
-              <a class="link" href={`mailto:${c.email}`}>{c.email}</a>
+              <a href={`mailto:${c.email}`}>{c.email}</a>
             </article>
           ))
         }
       </div>
 
-      <div class="band grid grid--top">
-        <div class="span-6">
+      <div class="note-band">
+        <div>
           <h2>Board members can update their own profile</h2>
           <p>Sign in with a one-time link sent to your email. New members can submit a profile there too; the editorial office reviews every change before it goes live.</p>
         </div>
-        <div class="span-5 start-8 band__action"><a class="btn btn--primary" href="/edit">Sign in to edit your profile</a></div>
+        <div><a class="btn btn--primary" href="/edit">Sign in to edit your profile</a></div>
       </div>
 
-      <div class="grid grid--top office">
-        <div class="span-6">
+      <div class="office">
+        <div>
           <p class="t-label">Administrative and operational office</p>
           <address>Panorama Scholarly Group<br />Office Tower Two, Grand Plaza<br />Nathan Road, Kowloon, Hong Kong</address>
         </div>
-        <p class="span-5 start-8">Selected journals within the group hold ISSNs assigned through the German ISSN Centre. Administrative and operational correspondence goes through the addresses on this page.</p>
+        <p class="muted">Selected journals within the group hold ISSNs assigned through the German ISSN Centre. Administrative and operational correspondence goes through the addresses on this page.</p>
       </div>
     </div>
-  </div>
 </BaseLayout>

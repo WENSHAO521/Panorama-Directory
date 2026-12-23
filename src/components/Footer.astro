@@ -1,52 +1,32 @@
 ---
-// The closing screen of every page: the search (the site's main action) on
-// the dark ground, then the directory's links and the legal row.
 const year = new Date().getFullYear();
-const arrow = `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
 ---
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--type" id="search">
-      <div class="section-head">
-        <h2 id="close-h">Find an editor</h2>
-        <p>Type a name, an institution or a field such as Public Health.</p>
-      </div>
-      <form class="form search" action="/directory" method="get" role="search">
-        <div class="field field--full">
-          <label for="close-q">Name, institution or field</label>
-          <input id="close-q" name="q" type="search" autocomplete="off" placeholder="e.g. Public Health, Kookmin University" />
-        </div>
-        <div class="btn-row"><button class="btn btn--primary btn--xl" type="submit">Search the board<Fragment set:html={arrow} /></button></div>
-      </form>
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>
+      <a class="foot__brand" href="/"><img src="/img/logo-light.png" alt="" width="48" height="36" />Editorial Directory</a>
+      <p>The editors and board members of the Panorama Scholarly Group journals, with their institutions, research fields and ORCID iDs.</p>
     </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="/"><img src="/img/logo-light.png" alt="" width="66" height="48" /><span>Editorial Directory</span></a>
-          <p class="footer__lede">The editorial network of Panorama Scholarly Group, Hong Kong.</p>
-        </div>
-        <div class="span-2 start-7 footer__col">
-          <h3>Directory</h3>
-          <ul>
-            <li><a href="/directory">Editorial board</a></li>
-            <li><a href="/about">About</a></li>
-            <li><a href="/edit">Sign in</a></li>
-          </ul>
-        </div>
-        <div class="span-3 start-10 footer__col">
-          <h3>Editorial office</h3>
-          <ul>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="https://panorama-sg.com/" rel="noopener">panorama-sg.com</a></li>
-            <li>Nathan Road, Kowloon</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; {year} Panorama Scholarly Group</span>
-        <a href="/admin/">Editorial office sign-in</a>
-      </div>
+    <div>
+      <h2>Directory</h2>
+      <ul>
+        <li><a href="/directory">Browse scholars</a></li>
+        <li><a href="/#journals">Journals</a></li>
+        <li><a href="/#fields">Research fields</a></li>
+      </ul>
     </div>
+    <div>
+      <h2>For board members</h2>
+      <ul>
+        <li><a href="/edit">Edit my profile</a></li>
+        <li><a href="/contact">Contact the office</a></li>
+        <li><a href="https://panorama-sg.com/" rel="noopener">panorama-sg.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot__legal">
+    <span>&copy; {year} Panorama Scholarly Group · Nathan Road, Kowloon, Hong Kong</span>
+    <a href="/admin/">Editorial office sign-in</a>
   </div>
 </footer>
