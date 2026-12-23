@@ -66,7 +66,8 @@
 /* Element defaults sit in the base layer so the Tailwind utilities on /edit win over them. */
 @layer base {
 *, *::before, *::after { box-sizing: border-box; border: 0 solid; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #fff; color: var(--ink); font: 400 17px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
