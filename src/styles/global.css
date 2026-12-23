@@ -15,14 +15,14 @@
 @theme {
   --color-ink: #1c2430;
   --color-paper: #ffffff;
-  --color-surface: #f3f5f8;
-  --color-rule: #dde2e9;
+  --color-surface: #eff4fb;
+  --color-rule: #dbe3ee;
   --color-muted: #5b6573;
   --color-faint: #5b6573;
   --color-orcid: #a6ce39;
-  --color-brand: #0e2a47;
-  --color-brand-600: #1d4f8c;
-  --color-brand-50: #eef3f8;
+  --color-brand: #17457f;
+  --color-brand-600: #1a5cab;
+  --color-brand-50: #e3ecf8;
 
   --font-sans: "Source Sans 3", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
