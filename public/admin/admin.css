@@ -1,16 +1,14 @@
 /*
-  Theme for the redesigned Decap editor at /admin.
+  Theme for the Decap editor at /admin.
 
-  Direction: the editorial office of Panorama Scholarly Group. Calm, exact,
-  quietly institutional. The chrome is white and grey with hairlines and one
-  navy accent (primary actions, the open tab, focus). Colour lives in the
-  content: the 4:5 portraits in the roster, the journal covers on the sign-in
-  page, and the proof on the right of the editor, which renders the profile
-  exactly as /board/<slug> does (preview.js). Signature: the proof slip
-  "校样 · /board/<slug>" above that page.
+  Direction: a present-day web app in the public site's colours. On a desktop
+  the header becomes a blue rail on the left; the roster is a grid of compact
+  people cards; the form is grouped under headings with white, outlined
+  fields; the pane on the right is the profile as /board/<slug> shows it
+  (preview.js). On a phone the header stays a bar on top.
 
-  Scale: spacing on a 4px grid; type 12 / 13 / 14 / 16 / 24 at weights 400
-  and 500; radii 4 tag, 8 control, 12 card / panel.
+  Scale: spacing on a 4px grid; type 13 / 14 / 15 / 18 / 26 at weights 400,
+  600 and 650; radii 6 tag, 9 control, 14 card.
 
   How it hooks in: Decap styles itself with Emotion, whose class names look
   like `css-<hash>-<ComponentName>`. The hash changes between Decap versions
@@ -20,44 +18,46 @@
 */
 
 @font-face {
-  font-family: "Inter";
+  font-family: "Source Sans 3";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 900;
   font-display: swap;
-  src: url("/assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("/assets/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
 }
 
 :root {
-  /* One cool grey ramp, the same as the public site. */
   --paper: #ffffff;
-  --canvas: #f5f6f8;
-  --step: #eceef2;
-  --fill: #f2f4f6;
-  --rule: #e3e6eb;
-  --rule-strong: #d3d8df;
-  --ink: #141a22;
-  --muted: #4d5663;
-  --faint: #6b7380;
+  --canvas: #f4f7fb;
+  --step: #e6edf7;
+  --fill: #eff4fb;
+  --rule: #dfe6ef;
+  --rule-strong: #c3cfde;
+  --ink: #1c2430;
+  --muted: #4c586a;
+  --faint: #66738a;
 
-  --brand: #0e2a47;
-  --brand-600: #1d4a78;
-  --brand-50: #eef3f8;
-  --ring: 0 0 0 3px #dbe6f1;
+  --brand: #17457f;
+  --brand-deep: #0f2f59;
+  --brand-600: #1a5cab;
+  --brand-50: #e3ecf8;
+  --gold: #d19a2a;
+  --ring: 0 0 0 3px #cfe0f6;
 
   --red: #a8322d;
   --red-bg: #fbeceb;
   --green: #2e7d4f;
   --amber: #9a6a00;
-  --blue: #1d4a78;
+  --blue: #1a5cab;
 
-  --r-tag: 4px;
-  --r-control: 8px;
-  --r-card: 12px;
+  --r-tag: 6px;
+  --r-control: 9px;
+  --r-card: 14px;
+  --rail: 232px;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 120ms;
 
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+  --font: "Source Sans 3", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -69,7 +69,6 @@ body {
   background: var(--canvas) !important;
   color: var(--ink);
   font-family: var(--font) !important;
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
 #nc-root,
@@ -98,9 +97,8 @@ body {
 }
 
 /* ---------- Sign-in ----------
-   Left: the mark, what this is, one button. Right: the four journal covers
-   the board members serve on (covers.webp, built from
-   src/assets/journals). */
+   Left: the mark, what this is, one button. Right: the network the
+   public home page draws, at rest (network.svg). */
 
 [class*="-StyledAuthenticationPage"] {
   position: relative;
@@ -109,39 +107,24 @@ body {
   justify-content: center !important;
   align-items: flex-start !important;
   gap: 0 !important;
-  padding: 0 0 0 max(32px, calc(50% - 600px)) !important;
+  padding: 0 55% 0 max(40px, 9vw) !important;
   background: var(--paper) !important;
   overflow: hidden;
 }
 [class*="-StyledAuthenticationPage"]::before {
-  content: "编辑部在这里维护编委的资料、照片和论文。改动先存为草稿，发布后约 1–2 分钟在网站上线";
+  content: "维护编委的资料、照片和论文。改动先存为草稿，发布后约 1–2 分钟在网站上线。";
   order: 1;
-  max-width: 400px;
+  max-width: 24em;
   margin: 0 0 32px;
   color: var(--muted);
   font-size: 16px;
-  line-height: 1.6;
-}
-/* The title rides on the logo's wrapper, under the mark. */
-[class*="-CustomIconWrapper"]::after {
-  content: "学者名录后台";
-  margin-top: 24px;
-  color: var(--ink);
-  font-size: 32px;
-  font-weight: 500;
-  line-height: 40px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  line-height: 1.7;
 }
 [class*="-StyledAuthenticationPage"]::after {
   content: "";
   position: absolute;
-  top: 50%;
-  right: max(0px, calc(50% - 640px));
-  width: min(680px, 50vw);
-  aspect-ratio: 1248 / 518;
-  transform: translateY(-50%);
-  background: url("/admin/covers.webp") center / contain no-repeat;
+  inset: 0 0 0 50%;
+  background: var(--brand-deep) url("/admin/network.svg") center / min(76%, 640px) no-repeat;
   pointer-events: none;
 }
 [class*="-CustomIconWrapper"] {
@@ -154,33 +137,42 @@ body {
   align-items: flex-start;
 }
 [class*="-CustomIconWrapper"] img {
-  width: 48px !important;
-  height: 48px !important;
+  width: 56px !important;
+  height: 56px !important;
   object-fit: contain;
+}
+/* The title rides on the logo's wrapper, under the mark. */
+[class*="-CustomIconWrapper"]::after {
+  content: "编委名录后台";
+  margin-top: 20px;
+  color: var(--brand);
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 44px;
+  white-space: nowrap;
 }
 [class*="-LoginButton-"] {
   order: 2;
-  position: relative;
   display: inline-flex !important;
   align-items: center;
   justify-content: center !important;
-  gap: 8px;
+  gap: 10px;
   width: 280px;
-  height: 44px !important;
+  height: 48px !important;
   margin: 0 !important;
   padding: 0 20px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
 }
 [class*="-LoginButtonIcon"] {
   position: static !important;
-  width: 18px !important;
-  height: 18px !important;
+  width: 20px !important;
+  height: 20px !important;
   margin: 0 !important;
 }
 [class*="-LoginButtonIcon"] svg {
-  width: 18px !important;
-  height: 18px !important;
+  width: 20px !important;
+  height: 20px !important;
 }
 [class*="-GoBackButtonStyle"] {
   order: 3;
@@ -225,7 +217,7 @@ body {
   padding: 0 16px !important;
   line-height: 36px !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 
 /* Secondary: white with a hairline. */
@@ -237,7 +229,7 @@ body {
   border: 1px solid var(--rule-strong) !important;
   border-radius: var(--r-control) !important;
   box-shadow: none !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-AppHeaderQuickNewButton"]:hover,
 [class*="-AddButton"]:hover,
@@ -268,7 +260,7 @@ body {
   border: 0 !important;
   border-radius: var(--r-control) !important;
   box-shadow: none !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-DeleteButton"]:hover {
   background: var(--red-bg) !important;
@@ -285,7 +277,7 @@ body {
   border: 1px solid var(--rule-strong) !important;
   border-radius: var(--r-control) !important;
   box-shadow: none !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-PublishedToolbarButton"]::before {
   content: "";
@@ -301,108 +293,104 @@ body {
   background: var(--canvas) !important;
 }
 
-/* ---------- Top bar: white, hairline, the open section underlined ---------- */
+/* ---------- Header: a rail on desktops, a bar on phones ---------- */
 
 [class*="-AppHeader-"] {
-  background: var(--paper) !important;
-  border-bottom: 1px solid var(--rule) !important;
+  background: var(--brand-deep) !important;
+  border: 0 !important;
   box-shadow: none !important;
 }
 [class*="-AppHeaderContent"] {
-  max-width: 1440px;
+  max-width: none !important;
   min-height: 56px;
+  flex-direction: row !important;
   padding: 0 24px !important;
   box-sizing: border-box;
   justify-content: flex-start !important;
   align-items: center !important;
 }
-[class*="-AppHeaderContent"] > nav {
-  display: flex;
+[class*="-AppHeaderContent"]::before {
+  content: "编委名录后台";
+  flex: none;
+  padding-left: 60px;
+  height: 36px;
+  background: url("/img/logo-light.png") left center / auto 36px no-repeat;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 36px;
+  white-space: nowrap;
+}
+[class*="-AppHeaderNavList"] {
+  gap: 4px;
+}
+[class*="-AppHeaderNavLink"],
+[class*="-AppHeaderButton"] {
+  display: inline-flex !important;
+  flex-direction: row !important;
   align-items: center;
-  align-self: stretch;
+  gap: 10px;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: var(--r-control) !important;
+  background: transparent !important;
+  color: #c9d8ec !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+}
+[class*="-AppHeaderNavLink"] [class*="-IconWrapper"],
+[class*="-AppHeaderButton"] [class*="-IconWrapper"] {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+}
+[class*="-AppHeaderNavLink"] [class*="-IconWrapper"],
+[class*="-AppHeaderButton"] [class*="-IconWrapper"] {
+  color: inherit !important;
+}
+[class*="-AppHeaderNavLink"] svg *,
+[class*="-AppHeaderButton"] svg * {
+  fill: currentColor !important;
+}
+[class*="-AppHeaderNavLink"]:hover,
+[class*="-AppHeaderButton"]:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+}
+[class*="-AppHeaderNavLink"].header-link-active,
+[class*="-AppHeaderNavLink"].header-link-active:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
 }
 [class*="-AppHeaderActions"] {
   margin-left: auto;
   gap: 16px;
 }
-/* The mark and the product name. */
-[class*="-AppHeaderContent"]::before {
-  content: "Panorama";
-  display: flex;
-  align-items: center;
-  height: 28px;
-  padding-left: 36px;
-  background: url("/assets/logos/favicon.png") left center / 28px 28px no-repeat;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-[class*="-AppHeaderNavList"] {
-  align-items: stretch;
-  align-self: stretch;
-  gap: 4px;
-}
-[class*="-AppHeaderNavList"]::before {
-  content: "编辑部后台";
-  display: flex;
-  align-items: center;
-  align-self: center;
-  height: 16px;
-  margin: 0 24px 0 12px;
-  padding-left: 12px;
-  border-left: 1px solid var(--rule-strong);
-  color: var(--faint);
-  font-size: 13px;
-  white-space: nowrap;
-}
-[class*="-AppHeaderNavList"] > li {
-  display: flex;
-  align-items: stretch;
-}
-[class*="-AppHeaderNavLink"],
-[class*="-AppHeaderButton"] {
-  position: relative;
-  display: inline-flex !important;
-  flex-direction: row !important;
-  align-items: center;
-  justify-content: center;
-  height: 56px !important;
-  line-height: 1 !important;
-  margin: 0 !important;
-  padding: 0 12px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  color: var(--muted) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  background: transparent !important;
-}
-[class*="-AppHeaderNavLink"] [class*="-IconWrapper"],
-[class*="-AppHeaderButton"] [class*="-IconWrapper"] {
+/* The page's own button does the same. */
+[class*="-AppHeader-"] [class*="-StyledWrapper"]:has([class*="-AppHeaderQuickNewButton"]) {
   display: none !important;
-}
-[class*="-AppHeaderNavLink"]:hover,
-[class*="-AppHeaderButton"]:hover {
-  color: var(--ink) !important;
-}
-[class*="-AppHeaderNavLink"].header-link-active,
-[class*="-AppHeaderNavLink"].header-link-active:hover {
-  color: var(--ink) !important;
-  box-shadow: inset 0 -2px 0 var(--brand) !important;
 }
 [class*="-AppHeaderSiteLink"] {
   color: var(--faint) !important;
   font-family: var(--font) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
+}
+[class*="-AppHeader-"] [class*="-AppHeaderSiteLink"] {
+  color: #c9d8ec !important;
 }
 [class*="-AppHeaderSiteLink"]:hover {
   color: var(--ink) !important;
 }
+[class*="-AppHeader-"] [class*="-AppHeaderSiteLink"]:hover {
+  color: #fff !important;
+}
 [class*="-AvatarImage"],
 [class*="-AvatarPlaceholderIcon"] {
-  width: 28px !important;
-  height: 28px !important;
+  width: 32px !important;
+  height: 32px !important;
   border: 1px solid var(--rule);
   border-radius: 50%;
 }
@@ -410,51 +398,109 @@ body {
   fill: var(--faint);
 }
 
-/* ---------- Collection: sidebar + roster ---------- */
+@media (min-width: 1001px) {
+  [class*="-AppHeader-"] {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: var(--rail) !important;
+    height: auto !important;
+  }
+  [class*="-AppHeaderContent"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: 100%;
+    padding: 24px 16px 20px !important;
+  }
+  [class*="-AppHeaderContent"]::before {
+    margin: 0 4px 28px;
+  }
+  [class*="-AppHeaderNavList"] {
+    flex-direction: column;
+  }
+  [class*="-AppHeaderNavList"] > li {
+    display: block;
+  }
+  [class*="-AppHeaderNavLink"],
+  [class*="-AppHeaderButton"] {
+    display: flex !important;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  [class*="-AppHeaderActions"] {
+    margin: auto 0 0;
+    padding: 16px 4px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    justify-content: space-between;
+  }
+  [class*="-AppHeader-"] [class*="-SettingsWrapper"] {
+    width: 100%;
+    justify-content: space-between;
+  }
+  [class*="-AppHeader-"] [class*="-AppHeaderSiteLink"] {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+  }
+  [class*="-AppHeader-"] [class*="-AppHeaderSiteLink"]::after {
+    content: "打开网站";
+    font-size: 15px;
+  }
+  [class*="-AppHeaderActions"] [class*="-DropdownList"] {
+    top: auto !important;
+    right: 0 !important;
+    bottom: calc(100% + 8px) !important;
+  }
+  /* The editor has no header and keeps the full width. */
+  [class*="-AppHeader-"] ~ [class*="-AppMainContainer"] {
+    padding-left: calc(var(--rail) + 40px) !important;
+  }
+}
+
+/* ---------- Collection: search, heading, roster ---------- */
 
 [class*="-AppMainContainer"] {
-  max-width: 1440px !important;
-  padding: 0 24px !important;
+  max-width: 1560px !important;
+  margin: 0 !important;
+  padding: 0 40px !important;
   box-sizing: border-box;
 }
 [class*="-CollectionContainer"] {
-  margin: 32px 0 0 !important;
+  margin: 28px 0 0 !important;
 }
-@media (min-width: 801px) {
-  [class*="-CollectionMain"] {
-    padding-left: 272px !important;
-  }
-  [class*="-SidebarContainer"] {
-    width: 240px !important;
-  }
+/* One collection, so Decap's side column is only its search box. */
+[class*="-CollectionMain"] {
+  padding-left: 0 !important;
 }
-
 [class*="-SidebarContainer"] {
+  position: static !important;
+  width: auto !important;
+  max-height: none !important;
+  padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  padding: 0 !important;
 }
-/* "集合" over a single collection says nothing. */
-[class*="-SidebarHeading"] {
+[class*="-SidebarHeading"],
+[class*="-SidebarNavList"] {
   display: none !important;
 }
 [class*="-SearchContainer"] {
-  margin: 0 0 16px !important;
+  max-width: 520px;
+  margin: 0 0 28px !important;
   padding: 0 !important;
 }
-[class*="-SearchContainer"] [class*="-IconWrapper"] svg path,
 [class*="-SearchContainer"] svg path {
   fill: var(--faint) !important;
 }
 [class*="-SearchInput"] {
   box-sizing: border-box;
-  height: 36px !important;
+  height: 44px !important;
   background: var(--paper) !important;
   border: 1px solid var(--rule-strong) !important;
   border-radius: var(--r-control) !important;
   color: var(--ink) !important;
-  font-size: 14px !important;
+  font-size: 15px !important;
 }
 [class*="-SearchInput"]::placeholder {
   color: var(--faint);
@@ -463,47 +509,6 @@ body {
   border-color: var(--brand-600) !important;
   box-shadow: var(--ring) !important;
   outline: none;
-}
-/* Collections: 36px rows, a 4:5 portrait frame for the icon, the open one
-   a step darker than the page. */
-[class*="-SidebarNavLink"] {
-  display: flex !important;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  box-sizing: border-box;
-  margin: 0 0 4px !important;
-  padding: 0 12px !important;
-  border: 0 !important;
-  border-radius: var(--r-control);
-  color: var(--muted) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-}
-[class*="-SidebarNavLink"] [class*="-IconWrapper"] {
-  width: 14px !important;
-  height: 18px !important;
-  margin: 0 2px 0 0 !important;
-  flex: none;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath fill-rule='evenodd' d='M2 0h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm0 1.5a.5.5 0 0 0-.5.5v14c0 .28.22.5.5.5h.3c.5-2.8 2.2-4.3 4.7-4.3s4.2 1.5 4.7 4.3h.3a.5.5 0 0 0 .5-.5V2a.5.5 0 0 0-.5-.5H2ZM7 4a2.75 2.75 0 1 1 0 5.5A2.75 2.75 0 0 1 7 4Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath fill-rule='evenodd' d='M2 0h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm0 1.5a.5.5 0 0 0-.5.5v14c0 .28.22.5.5.5h.3c.5-2.8 2.2-4.3 4.7-4.3s4.2 1.5 4.7 4.3h.3a.5.5 0 0 0 .5-.5V2a.5.5 0 0 0-.5-.5H2ZM7 4a2.75 2.75 0 1 1 0 5.5A2.75 2.75 0 0 1 7 4Z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-[class*="-SidebarNavLink"] [class*="-IconWrapper"] svg {
-  display: none !important;
-}
-[class*="-SidebarNavLink"]:hover {
-  background: var(--step) !important;
-  color: var(--ink) !important;
-}
-[class*="-SidebarNavLink"].sidebar-active,
-[class*="-SidebarNavLink"].sidebar-active:hover {
-  background: var(--paper) !important;
-  color: var(--ink) !important;
-  box-shadow: inset 0 0 0 1px var(--rule);
-}
-[class*="-SidebarNavLink"].sidebar-active [class*="-IconWrapper"] {
-  background: var(--brand);
 }
 
 /* Heading: the collection name, one line on what it publishes, one action. */
@@ -525,8 +530,8 @@ body {
   align-items: center !important;
 }
 [class*="-CollectionTopHeading"] {
-  font-size: 24px !important;
-  font-weight: 500 !important;
+  font-size: 26px !important;
+  font-weight: 650 !important;
   line-height: 32px !important;
   letter-spacing: -0.015em;
   color: var(--ink) !important;
@@ -545,7 +550,7 @@ body {
 [class*="-ControlButton"] {
   color: var(--muted) !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-ControlButton"]:hover {
   color: var(--ink) !important;
@@ -569,7 +574,7 @@ body {
   margin: 24px 0 12px !important;
   color: var(--ink) !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   letter-spacing: 0;
   text-transform: none !important;
 }
@@ -580,11 +585,11 @@ body {
   background: var(--rule);
 }
 
-/* Roster: the Editorial Board page in miniature. */
+/* Roster: compact cards, the portrait beside the name. */
 [class*="-CardsGrid"]:has(> [class*="-GridCard-"]) {
   display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -597,42 +602,49 @@ body {
   border-radius: var(--r-card) !important;
   box-shadow: none !important;
   overflow: hidden;
+  transition: border-color var(--fast), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
 [class*="-GridCard-"]:hover {
-  border-color: var(--rule-strong) !important;
-  box-shadow: 0 2px 8px rgba(20, 26, 34, 0.06) !important;
+  border-color: #a9bfdc !important;
+  box-shadow: 0 6px 20px rgba(23, 69, 127, 0.1) !important;
+  transform: translateY(-2px);
 }
 [class*="-GridCardLink"] {
-  display: flex !important;
-  flex-direction: column;
+  display: grid !important;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
   height: 100% !important;
+  box-sizing: border-box;
+  padding: 12px;
+}
+[class*="-GridCard"] [class*="-StyledImage"],
+[class*="-GridCardLink"]:not(:has([class*="-StyledImage"]))::before {
+  grid-row: 1;
+  grid-column: 1;
+  width: 72px !important;
+  height: 90px !important;
+  border-radius: 8px;
 }
 [class*="-GridCard"] [class*="-StyledImage"] {
-  order: -1;
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 4 / 5;
   background-size: cover !important;
   background-position: center !important;
   background-color: var(--step);
 }
-/* Decap mounts each card without its photo and adds it a frame later, and
-   remounts the grid several times while loading. Hold the 4:5 space so the
-   grid does not flicker (and for scholars with no photo, a blank portrait). */
+/* Decap mounts each card without its photo and adds it a frame later. Hold
+   the frame so the grid does not flicker (and scholars without a photo get
+   the public site's blank portrait). */
 [class*="-GridCardLink"]:not(:has([class*="-StyledImage"]))::before {
   content: "";
-  order: -1;
   display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  background: var(--canvas)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Ccircle cx='40' cy='38' r='16' fill='%23d3d8df'/%3E%3Cpath d='M8 100c2-22 15-34 32-34s30 12 32 34z' fill='%23d3d8df'/%3E%3C/svg%3E")
-    center bottom / 64% no-repeat;
+  background: var(--brand-50)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cg fill='%23adc0da'%3E%3Ccircle cx='40' cy='38' r='15'/%3E%3Cpath d='M12 100c0-17 12.5-30 28-30s28 13 28 30z'/%3E%3C/g%3E%3C/svg%3E")
+    center / cover no-repeat;
 }
 [class*="-GridCard"] [class*="-CardBody"] {
-  flex-grow: 1;
+  grid-column: 2;
   height: auto !important;
-  padding: 12px 12px 16px !important;
+  padding: 0 !important;
 }
 [class*="-GridCard"] [class*="-CardBody"]::after {
   display: none !important;
@@ -643,15 +655,15 @@ body {
   margin: 0 !important;
   white-space: pre-line;
   color: var(--faint) !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
-  line-height: 16px !important;
+  line-height: 20px !important;
 }
 [class*="-GridCard"] [class*="-CardHeading"]::first-line {
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 24px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 26px;
 }
 
 /* List view: one sheet with hairline rows. */
@@ -704,7 +716,7 @@ body {
 .pd-card-name {
   min-width: 200px;
   color: var(--ink);
-  font: 500 14px/20px var(--font);
+  font: 600 14px/20px var(--font);
 }
 .pd-card-role {
   color: var(--faint);
@@ -727,8 +739,8 @@ body {
   padding: 0 !important;
   border: 0 !important;
   color: var(--ink) !important;
-  font-size: 24px !important;
-  font-weight: 500 !important;
+  font-size: 26px !important;
+  font-weight: 650 !important;
 }
 
 /* ---------- Editor: form on the left, the proof on the right ---------- */
@@ -753,7 +765,7 @@ body {
 [class*="-BackCollection"] {
   color: var(--ink) !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-BackStatus"] {
   color: var(--faint) !important;
@@ -794,7 +806,7 @@ body {
 [class*="-PreviewLink"] {
   color: var(--muted) !important;
   font-size: 13px !important;
-  font-weight: 500;
+  font-weight: 600;
 }
 [class*="-PreviewLink"]:hover {
   color: var(--ink) !important;
@@ -811,7 +823,7 @@ body {
   box-shadow: none !important;
 }
 [class*="-ControlPaneContainer"] {
-  padding: 8px 32px 128px !important;
+  padding: 0 32px 128px !important;
 }
 /* Keep the proof clear of the toggles Decap floats at its top right. */
 [class*="-PreviewPaneContainer "] {
@@ -842,10 +854,51 @@ body {
   fill: var(--faint) !important;
 }
 
-/* Fields: label, a soft filled input that turns white with a navy outline
-   while typing, a hint beneath. */
+/* The form: two columns where there is room, grouped under headings. A
+   group's heading sits above its first field, so both fields of a group's
+   first row carry the same space. */
+[class*="-ControlPaneContainer"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(max(220px, 40%), 1fr));
+  column-gap: 20px;
+  align-content: start;
+  align-items: start;
+}
+[class*="-ControlPaneContainer"] > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+[class*="-ControlPaneContainer"] > :has(> * > label:is([for^="name-field"], [for^="nativeName-field"], [for^="order-field"], [for^="role-field"])) {
+  grid-column: auto;
+}
+[class*="-ControlPaneContainer"] > :has(> * > label:is([for^="name-field"], [for^="nativeName-field"], [for^="photo-field"], [for^="email-field"], [for^="identifiers-field"], [for^="body-field"])) {
+  position: relative;
+  margin-top: 88px !important;
+}
+[class*="-ControlPaneContainer"] > :has(> * > label:is([for^="name-field"], [for^="nativeName-field"])) {
+  margin-top: 64px !important;
+}
+[class*="-ControlPaneContainer"] > :has(> * > label:is([for^="name-field"], [for^="photo-field"], [for^="email-field"], [for^="identifiers-field"], [for^="body-field"]))::before {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 14px);
+  padding-left: 12px;
+  border-left: 3px solid var(--gold);
+  color: var(--brand);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 22px;
+  white-space: nowrap;
+}
+[class*="-ControlPaneContainer"] > :has(> * > label[for^="name-field"])::before { content: "基本信息"; }
+[class*="-ControlPaneContainer"] > :has(> * > label[for^="photo-field"])::before { content: "照片与简介"; }
+[class*="-ControlPaneContainer"] > :has(> * > label[for^="email-field"])::before { content: "邮箱与登录"; }
+[class*="-ControlPaneContainer"] > :has(> * > label[for^="identifiers-field"])::before { content: "学术 ID、论文与任职"; }
+[class*="-ControlPaneContainer"] > :has(> * > label[for^="body-field"])::before { content: "个人简介"; }
+
+/* Fields: label, a white outlined input, a hint beneath. */
 [class*="-ControlContainer"] {
-  margin-top: 24px !important;
+  margin-top: 20px !important;
 }
 [class*="-ControlTopbar"] {
   background: none !important;
@@ -856,8 +909,8 @@ body {
   border: 0 !important;
   padding: 0 0 8px !important;
   color: var(--ink) !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
   line-height: 16px !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
@@ -870,9 +923,9 @@ body {
 [class*="-ControlTopbar"] + textarea,
 .pd-doi-row input,
 [aria-label="select field"] [class*="-control"] {
-  border: 1px solid transparent !important;
+  border: 1px solid var(--rule-strong) !important;
   border-radius: var(--r-control) !important;
-  background: var(--fill) !important;
+  background: var(--paper) !important;
   box-shadow: none !important;
   outline: none;
 }
@@ -882,7 +935,7 @@ body {
   box-sizing: border-box;
   padding: 8px 12px !important;
   min-height: 40px;
-  font-size: 14px !important;
+  font-size: 15px !important;
   line-height: 22px !important;
   color: var(--ink) !important;
 }
@@ -890,7 +943,7 @@ body {
 [class*="-ControlTopbar"] + textarea:hover,
 .pd-doi-row input:hover,
 [aria-label="select field"] [class*="-control"]:hover {
-  border-color: var(--rule-strong) !important;
+  border-color: #93a6c0 !important;
 }
 [class*="-ControlTopbar"] + input:focus,
 [class*="-ControlTopbar"] + textarea:focus,
@@ -931,16 +984,20 @@ body {
 [aria-label="select field"] > [class*="-ControlTopbar"] + div:focus-within {
   box-shadow: none !important;
 }
+[class*="-GridCard-"] *,
+[class*="-ControlHint"] {
+  font-family: var(--font) !important;
+}
 [class*="-ControlHint"] {
   color: var(--faint) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 18px !important;
   margin-top: 8px !important;
 }
 [class*="-ControlErrorsList"] li {
   color: var(--red) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 
 /* Select: same height and fill as a text input. */
@@ -989,7 +1046,7 @@ body {
   height: 16px !important;
   top: 2px !important;
   transform: none !important;
-  box-shadow: 0 1px 2px rgba(20, 26, 34, 0.2) !important;
+  box-shadow: 0 1px 2px rgba(15, 47, 89, 0.2) !important;
 }
 [class*="-ToggleContainer"]:not([aria-checked="true"]) [class*="-ToggleHandle"] {
   left: 2px !important;
@@ -1053,7 +1110,7 @@ body {
   border: 0 !important;
   border-radius: 0 0 11px 11px !important;
   box-shadow: none !important;
-  font: 500 13px/44px var(--font) !important;
+  font: 600 13px/44px var(--font) !important;
   text-transform: none !important;
 }
 [aria-label="list field"]:not(:has([class*="-SortableListItem"])) [class*="-AddButton"],
@@ -1212,7 +1269,7 @@ body {
   -webkit-line-clamp: 2;
   overflow: hidden;
   color: var(--ink);
-  font: 500 14px/20px var(--font);
+  font: 600 14px/20px var(--font);
 }
 .pd-row-meta {
   overflow: hidden;
@@ -1308,7 +1365,7 @@ body {
 [class*="-ToolbarToggleLabel"] {
   color: var(--muted) !important;
   font-size: 13px !important;
-  font-weight: 500;
+  font-weight: 600;
 }
 [aria-label="markdown field"] [data-slate-editor],
 [aria-label="markdown field"] textarea {
@@ -1379,7 +1436,7 @@ body {
   color: var(--ink);
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-control);
-  font: 500 13px/1 var(--font);
+  font: 600 13px/1 var(--font);
   cursor: pointer;
 }
 #nc-root .pd-doi-button:hover {
@@ -1401,19 +1458,19 @@ body {
 .ReactModal__Content {
   border-radius: var(--r-card) !important;
   border: 1px solid var(--rule) !important;
-  box-shadow: 0 16px 48px rgba(20, 26, 34, 0.12) !important;
+  box-shadow: 0 16px 48px rgba(15, 47, 89, 0.12) !important;
 }
 [class*="-MediaLibraryTop"] h1,
 [class*="-LibraryTitle"] {
   color: var(--ink) !important;
   font-size: 20px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-LibraryTop"] button,
 [class*="-ButtonsContainer"] button {
   height: 36px;
   border-radius: var(--r-control) !important;
-  font: 500 13px/1 var(--font) !important;
+  font: 600 13px/1 var(--font) !important;
   box-shadow: none !important;
 }
 [class*="-UploadButton"],
@@ -1460,8 +1517,8 @@ body {
   border-radius: 0 !important;
 }
 [class*="-WorkflowTopHeading"] {
-  font-size: 24px !important;
-  font-weight: 500 !important;
+  font-size: 26px !important;
+  font-weight: 650 !important;
   color: var(--ink) !important;
 }
 [class*="-WorkflowTopDescription"] {
@@ -1480,7 +1537,7 @@ body {
   border-radius: 0 !important;
   color: var(--ink) !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 [class*="-ColumnHeader"]::before {
   content: "";
@@ -1516,7 +1573,7 @@ body {
   background: var(--paper) !important;
   border: 1px solid var(--rule) !important;
   border-radius: var(--r-control) !important;
-  box-shadow: 0 8px 24px rgba(20, 26, 34, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(15, 47, 89, 0.08) !important;
   padding: 4px !important;
   overflow: hidden;
 }
@@ -1540,30 +1597,41 @@ body {
   border-radius: var(--r-control) !important;
   font-family: var(--font) !important;
   font-size: 14px;
-  box-shadow: 0 8px 24px rgba(20, 26, 34, 0.1) !important;
+  box-shadow: 0 8px 24px rgba(15, 47, 89, 0.1) !important;
 }
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 1023px) {
+@media (max-width: 1000px) {
+  [class*="-AppHeaderNavList"] {
+    margin: 0 !important;
+  }
+  [class*="-AppHeaderContent"] > nav {
+    margin-left: 24px;
+  }
+  [class*="-AppHeaderSiteLink"] {
+    display: none !important;
+  }
   [class*="-StyledAuthenticationPage"] {
     justify-content: flex-start !important;
-    padding: 64px 24px 40px !important;
+    padding: calc(38vh + 32px) 24px 40px !important;
   }
   [class*="-StyledAuthenticationPage"]::after {
-    position: static;
-    order: 4;
-    width: 100%;
-    max-width: 560px;
-    margin-top: 48px;
-    transform: none;
+    inset: 0 0 auto;
+    height: 38vh;
+    background-size: auto 88%;
   }
 }
 
 @media (max-width: 800px) {
+  /* One column: only the first field of a group carries the heading space. */
+  [class*="-ControlPaneContainer"] > :has(> * > label[for^="nativeName-field"]) {
+    margin-top: 20px !important;
+  }
   [class*="-CustomIconWrapper"]::after {
-    font-size: 24px;
-    line-height: 32px;
+    margin-top: 12px;
+    font-size: 28px;
+    line-height: 36px;
   }
   [class*="-LoginButton-"] {
     width: 100%;
@@ -1573,13 +1641,15 @@ body {
     padding: 0 16px !important;
   }
   [class*="-AppHeaderContent"]::before {
-    display: none;
+    width: 0;
+    padding-left: 50px;
+    overflow: hidden;
+  }
+  [class*="-AppHeaderContent"] > nav {
+    margin-left: 8px;
   }
   [class*="-ControlPaneContainer"] {
     padding: 0 16px 96px !important;
-  }
-  [class*="-AppHeaderNavList"]::before {
-    display: none;
   }
   [class*="-AppHeaderSiteLink"] {
     display: none !important;
@@ -1591,8 +1661,8 @@ body {
     margin-top: 16px !important;
   }
   [class*="-CardsGrid"]:has(> [class*="-GridCard-"]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
   .pd-card {
     flex-direction: column;

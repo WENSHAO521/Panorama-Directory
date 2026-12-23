@@ -107,6 +107,11 @@
     document.querySelectorAll('[class*="-ListCardTitle"]').forEach(renderListCard);
     var back = document.querySelector('[class*="-BackCollection"]');
     if (back) fixText(back);
+    // The one collection is the scholars, so its tab says so.
+    document.querySelectorAll('a[class*="-AppHeaderNavLink"]').forEach(function (a) {
+      var t = a.lastChild;
+      if (t && t.nodeType === 3 && t.nodeValue === "内容") t.nodeValue = "学者";
+    });
   }
 
   // Scholar list (table view): "Name\nRole" -> bold name, grey role.
