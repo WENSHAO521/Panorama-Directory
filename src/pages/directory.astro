@@ -147,8 +147,8 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
   const l0 = (params.get("letter") ?? "").toUpperCase();
   if (letterBtns.some((b) => b.dataset.letter === l0 && !b.disabled)) letter = l0;
   letterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.letter === letter)));
-  const r0 = params.get("role");
-  if (r0 && tierBoxes.some((b) => b.value === r0)) tierBoxes.forEach((b) => (b.checked = b.value === r0));
+  const r0 = (params.get("role") ?? "").split(",");
+  if (tierBoxes.some((b) => r0.includes(b.value))) tierBoxes.forEach((b) => (b.checked = r0.includes(b.value)));
 
   function apply() {
     const q = input.value.trim();
@@ -182,7 +182,8 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
     q ? url.searchParams.set("q", q) : url.searchParams.delete("q");
     journal ? url.searchParams.set("journal", journal) : url.searchParams.delete("journal");
     letter !== "ALL" ? url.searchParams.set("letter", letter) : url.searchParams.delete("letter");
-    url.searchParams.delete("role");
+    const partial = activeTiers.size > 0 && activeTiers.size < tierBoxes.length;
+    partial ? url.searchParams.set("role", [...activeTiers].join(",")) : url.searchParams.delete("role");
     history.replaceState(null, "", url);
   }
 

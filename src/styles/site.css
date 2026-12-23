@@ -320,7 +320,7 @@ a.chip:hover { border-color: var(--navy); color: var(--navy); text-decoration: n
   .brand small { font-size: 12px; }
   .bar__links, .bar__right { display: none; }
   .bar__toggle { display: grid; }
-  .sheet { position: fixed; inset: 60px 0 0; background: #fff; z-index: 30; overflow: auto; padding: 18px var(--gut) 32px; }
+  .sheet { position: fixed; inset: 60px 0 0; background: #fff; color: var(--ink); z-index: 30; overflow: auto; padding: 18px var(--gut) 32px; }
   .bar.is-open .sheet { display: block; }
   .sheet form { display: flex; margin-bottom: 16px; }
   .sheet input { flex: 1; height: 50px; border: 1px solid var(--line-strong); border-right: 0; border-radius: var(--r) 0 0 var(--r); padding: 0 14px; font-size: 17px; }

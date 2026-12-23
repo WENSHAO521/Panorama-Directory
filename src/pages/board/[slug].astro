@@ -84,7 +84,7 @@ const jsonLd = {
             {d.nativeName && <span lang="zh">{d.nativeName}</span>}
           </h1>
           <p class="phead__role">{appts.length ? appts.map((a) => <span><b>{a.role}</b>, <i>{a.journal.title}</i></span>) : <span><b>{d.role}</b></span>}</p>
-          <p class="phead__aff">{d.affiliation}</p>
+          <p class="phead__aff">{d.headline ?? d.affiliation}</p>
           {fields.length > 0 && (
             <ul class="tags" aria-label="Research fields">
               {fields.map((k) => <li><a class="chip" href={`/directory?q=${encodeURIComponent(k)}`}>{k}</a></li>)}
