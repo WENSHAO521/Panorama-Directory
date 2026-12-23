@@ -2,6 +2,7 @@
 // Home: who edits the Panorama journals. The editors-in-chief first, then
 // each journal's board with its editor-in-chief, then research fields.
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BoardNetwork from "../components/BoardNetwork.astro";
 import Portrait from "../components/Portrait.astro";
 import { getScholars, getBoard, journalAppointments, journalsOf, nameInitials, profileUrl, ALL_JOURNALS } from "../lib/scholars";
 
@@ -38,6 +39,8 @@ for (const s of scholars)
 const fields = [...fieldCounts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
 const institutions = new Set(scholars.map((s) => s.data.affiliation)).size;
 
+const headline = "The editors and editorial boards of Panorama journals".split(" ");
+const statement = "Panorama Scholarly Group publishes open-access journals from Hong Kong. This directory names the people behind them: who edits, who advises and where they work.".split(" ");
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const available = new Set(scholars.flatMap((s) => nameInitials(s.data.name)));
 const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
@@ -50,7 +53,10 @@ const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
 >
   <section class="hero" aria-labelledby="hero-h">
     <div class="wrap hero__in">
-      <h1 id="hero-h">The editors and editorial boards of Panorama journals</h1>
+     <div class="hero__text">
+      <h1 id="hero-h" aria-label={headline.join(" ")}>
+        {headline.map((w, i) => <Fragment><span class="rise" aria-hidden="true"><span style={`--i:${i}`}>{w}</span></span>{" "}</Fragment>)}
+      </h1>
       <p class="t-lead">{scholars.length} scholars from {institutions} institutions serve on the boards of {journals.length} journals published by Panorama Scholarly Group.</p>
       <form class="bigsearch" action="/directory" method="get" role="search">
         <label class="sr-only" for="home-q">Search by name, institution or research field</label>
@@ -61,6 +67,8 @@ const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
         <span class="az__label">Browse by name</span>
         {letters.map((l) => (available.has(l) ? <a href={`/directory?letter=${l}`}>{l}</a> : <span class="off" aria-hidden="true">{l}</span>))}
       </nav>
+     </div>
+     <BoardNetwork scholars={scholars} />
     </div>
   </section>
 
@@ -81,6 +89,8 @@ const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
       </ul>
     </section>
 
+    <p class="statement">{statement.map((w, i) => <Fragment><span style={`--p:${((i / statement.length) * 30).toFixed(1)}%`}>{w}</span>{" "}</Fragment>)}</p>
+
     <section class="part" id="journals" aria-labelledby="journals-h">
       <div class="part__head"><h2 id="journals-h">Editorial boards by journal</h2><a href="/directory">All {scholars.length} scholars</a></div>
       <ul class="jlist">
@@ -92,7 +102,7 @@ const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
                   <b>{j.title}</b>
                   {j.leads.length > 0 && <small>Editor-in-Chief: {j.leads.map((s) => s.data.name).join(", ")}</small>}
                 </span>
-                <span class="jlist__n">{j.count} members</span>
+                <span class="jlist__n">{j.count} members <svg class="go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg></span>
               </a>
             </li>
           ))
