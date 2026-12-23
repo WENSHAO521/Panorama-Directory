@@ -47,5 +47,19 @@ const ogImage = new URL(image ?? "/img/share.jpg", Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      // The pressed scholar's portrait travels to the profile header (see
+      // "motion" in site.css). Browsers without page transitions just navigate.
+      const clear = () => document.querySelectorAll<HTMLElement>("main .portrait").forEach((p) => p.style.removeProperty("view-transition-name"));
+      document.addEventListener("click", (e) => {
+        const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="/board/"]');
+        const portrait = link?.closest(".person, .chiefs li")?.querySelector<HTMLElement>(".portrait");
+        if (!portrait) return;
+        clear();
+        document.querySelectorAll<HTMLElement>(".phead .portrait").forEach((p) => (p.style.viewTransitionName = "none"));
+        portrait.style.viewTransitionName = "portrait";
+      });
+      addEventListener("pageshow", (e) => e.persisted && clear());
+    </script>
   </body>
 </html>

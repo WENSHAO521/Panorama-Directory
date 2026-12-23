@@ -27,6 +27,7 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
   <section class="dirband" aria-labelledby="dir-h">
     <div class="wrap">
       <h1 id="dir-h">Browse scholars</h1>
+      <p id="dir-board" class="dirband__sub" hidden>Editorial board. <a href="/directory">Browse all scholars</a></p>
       <div class="bigsearch" role="search">
         <label class="sr-only" for="directory-search">Search by name, institution or research field</label>
         <input type="search" id="directory-search" placeholder="Name, institution or field" autocomplete="off" />
@@ -51,7 +52,7 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
               <label class="check">
                 <input type="checkbox" class="tier-box" value={g.key} checked />
                 <span>{g.title}</span>
-                <span class="n">{g.members.length}</span>
+                <span class="n tier-n">{g.members.length}</span>
               </label>
             ))
           }
@@ -113,6 +114,9 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
   const journalBoxes = [...document.querySelectorAll<HTMLInputElement>('input[name="journal"]')];
   const letterBtns = [...document.querySelectorAll<HTMLButtonElement>(".alpha-btn")];
   const titles: Record<string, string> = JSON.parse(document.getElementById("journal-titles")!.textContent || "{}");
+  const heading = document.getElementById("dir-h")!;
+  const board = document.getElementById("dir-board")!;
+  let pageTitle = "Browse scholars";
   const index = loadIndex();
   const members = [...document.querySelectorAll<HTMLElement>(".member")];
   members.forEach((el) => (el.dataset.orig = el.querySelector(".member-role")!.innerHTML));
@@ -124,20 +128,34 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
   const roleRank = (r: string) => (/^(editor-in-chief|chair of the)/i.test(r) ? 0 : /^co-editor/i.test(r) ? 1 : /^deputy/i.test(r) ? 2 : 3);
 
   // With a journal chosen, each member shows and is grouped by their role on
-  // that journal, not by their highest role anywhere.
+  // that journal, not by their highest role anywhere. The page is then titled
+  // with the journal, so the rows need not repeat it.
   function placeMembers(journal: string) {
     const placed = members.map((el) => {
       const role = journal ? (JSON.parse(el.dataset.roles!)[journal] ?? el.dataset.role!) : el.dataset.role!;
       el.querySelector(".member-role")!.innerHTML = journal
-        ? `<p class="person__role"><b>${escapeHtml(role)}</b>, <i>${escapeHtml(titles[journal] ?? "")}</i></p>`
+        ? `<p class="person__role"><b>${escapeHtml(role)}</b></p>`
         : el.dataset.orig!;
       return { el, role, tier: journal ? tierOfRole(role) : el.dataset.tier! };
     });
     placed
       .sort((a, b) => roleRank(a.role) - roleRank(b.role) || Number(!a.el.querySelector("img")) - Number(!b.el.querySelector("img")) || byName.get(a.el.dataset.id!)!.localeCompare(byName.get(b.el.dataset.id!)!))
       .forEach((p) => listOf.get(p.tier)?.append(p.el));
+
+    const title = titles[journal] ?? "Browse scholars";
+    heading.textContent = title;
+    board.hidden = !journal;
+    document.title = document.title.replace(pageTitle, title);
+    pageTitle = title;
+    const onBoard = placed.filter((p) => !journal || p.el.dataset.journals!.split(" ").includes(journal));
+    tierBoxes.forEach((b) => {
+      const n = onBoard.filter((p) => p.tier === b.value).length;
+      const row = b.closest(".check")!;
+      row.querySelector(".tier-n")!.textContent = String(n);
+      row.classList.toggle("is-none", n === 0);
+    });
+    return onBoard.length;
   }
-  const total = index.length;
   let letter = "ALL";
 
   const params = new URLSearchParams(location.search);
@@ -156,7 +174,8 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
     const rank = new Map(ranked.map((id, i) => [id, i]));
     const activeTiers = new Set(tierBoxes.filter((b) => b.checked).map((b) => b.value));
     const journal = journalBoxes.find((b) => b.checked)?.value ?? "";
-    placeMembers(journal);
+    const total = placeMembers(journal);
+    const noun = journal ? "members" : "scholars";
     let shown = 0;
     for (const tier of tiers) {
       let inTier = 0;
@@ -176,7 +195,7 @@ const available = new Set(board.flatMap((g) => g.members.flatMap((s) => nameInit
       shown += inTier;
     }
     empty.hidden = shown > 0;
-    count.innerHTML = shown === total ? `Showing all <b>${total}</b> scholars` : `Showing <b>${shown}</b> of ${total} scholars`;
+    count.innerHTML = shown === total ? `Showing all <b>${total}</b> ${noun}` : `Showing <b>${shown}</b> of ${total} ${noun}`;
 
     const url = new URL(location.href);
     q ? url.searchParams.set("q", q) : url.searchParams.delete("q");

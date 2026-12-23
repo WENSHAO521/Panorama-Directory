@@ -1,0 +1,127 @@
+---
+// The home hero's picture: the group as a slowly turning network, one point
+// per scholar, larger gold points for the editors-in-chief. Decoration only,
+// so it is hidden from screen readers. It rests under reduced motion and
+// off screen, leans with the pointer, and a press stops or restarts it.
+interface Props { people: number; chiefs: number }
+const { people, chiefs } = Astro.props;
+---
+
+<div class="globe" aria-hidden="true"><canvas data-people={people} data-chiefs={chiefs}></canvas></div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>(".globe canvas");
+  const ctx = canvas?.getContext("2d");
+  if (canvas && ctx) {
+    type V = [number, number, number];
+    const N = +canvas.dataset.people!, C = +canvas.dataset.chiefs!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    let seed = 5;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    // Points spread evenly over the sphere, each nudged a little.
+    const pts: V[] = Array.from({ length: N }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / N, t = i * Math.PI * (3 - Math.sqrt(5)), r = Math.sqrt(1 - y * y);
+      const v: V = [Math.cos(t) * r + (rand() - 0.5) * 0.12, y + (rand() - 0.5) * 0.12, Math.sin(t) * r + (rand() - 0.5) * 0.12];
+      const l = Math.hypot(...v);
+      return [v[0] / l, v[1] / l, v[2] / l];
+    });
+    const chief = new Set(Array.from({ length: C }, (_, i) => Math.floor(((i + 0.5) * N) / C)));
+    const size = pts.map((_, i) => (chief.has(i) ? 4.6 : 1.8 + rand() * 1.4));
+    const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+    // Short ties to the nearest neighbours; arcs between distant chiefs.
+    const ties = new Set<string>();
+    pts.forEach((p, i) =>
+      pts.map((q, j) => [dot(p, q), j] as const).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]).slice(0, 3)
+        .forEach(([, j]) => ties.add([Math.min(i, j), Math.max(i, j)].join())),
+    );
+    const near = [...ties].map((k) => k.split(",").map(Number));
+    const heads = [...chief];
+    const arcs = heads.flatMap((a, i) => {
+      const b = heads[(i * 7 + 5) % heads.length];
+      const d = dot(pts[a], pts[b]);
+      if (a === b || d < -0.55 || d > 0.8) return [];
+      const w = Math.acos(d);
+      const path = Array.from({ length: 33 }, (_, k): V => {
+        const t = k / 32, u = Math.sin((1 - t) * w) / Math.sin(w), v = Math.sin(t * w) / Math.sin(w), lift = 1 + 0.075 * w * Math.sin(Math.PI * t);
+        return [0, 1, 2].map((c) => (pts[a][c] * u + pts[b][c] * v) * lift) as V;
+      });
+      return [{ path, phase: rand() }];
+    });
+
+    const css = getComputedStyle(document.documentElement);
+    const color = (name: string) => css.getPropertyValue(name).trim();
+    const navy = color("--navy"), link = "#5f8fcb", gold = color("--accent");
+    let w = 0, turn = 0.6, tilt = -0.32, aimTilt = tilt, lean = 0, aimLean = 0, clock = 0, last = 0, frame = 0, seen = true, stopped = false;
+
+    const draw = () => {
+      const R = w * 0.4, c = w / 2;
+      const cy = Math.cos(turn + lean), sy = Math.sin(turn + lean), cx = Math.cos(tilt), sx = Math.sin(tilt);
+      const put = (v: V): V => {
+        const x = v[0] * cy + v[2] * sy, z = v[2] * cy - v[0] * sy;
+        const y = v[1] * cx - z * sx, d = v[1] * sx + z * cx, k = 1 + d * 0.12;
+        return [c + x * R * k, c + y * R * k, d];
+      };
+      const fade = (d: number) => 0.1 + 0.9 * Math.max(0, (d + 0.75) / 1.75) ** 1.5;
+      ctx.clearRect(0, 0, w, w);
+      const body = ctx.createRadialGradient(c - R * 0.35, c - R * 0.45, R * 0.1, c, c, R * 1.08);
+      body.addColorStop(0, "rgba(255,255,255,.95)"); body.addColorStop(0.7, "rgba(255,255,255,.35)"); body.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.arc(c, c, R * 1.08, 0, 7); ctx.fill();
+
+      const p = pts.map(put);
+      ctx.strokeStyle = link; ctx.lineWidth = 1;
+      for (const [a, b] of near) {
+        ctx.globalAlpha = 0.6 * fade((p[a][2] + p[b][2]) / 2);
+        ctx.beginPath(); ctx.moveTo(p[a][0], p[a][1]); ctx.lineTo(p[b][0], p[b][1]); ctx.stroke();
+      }
+      for (const { path, phase } of arcs) {
+        const q = path.map(put), at = ((clock / 5 + phase) % 1.6) * 32;
+        for (let k = 0; k < 32; k++) {
+          // A brighter stretch travels along each arc.
+          const glow = Math.max(0, 1 - Math.abs(k - at) / 6);
+          ctx.strokeStyle = gold; ctx.lineWidth = 1.2 + glow * 1.4;
+          ctx.globalAlpha = (0.38 + 0.62 * glow) * fade(q[k][2]);
+          ctx.beginPath(); ctx.moveTo(q[k][0], q[k][1]); ctx.lineTo(q[k + 1][0], q[k + 1][1]); ctx.stroke();
+        }
+      }
+      p.map((v, i) => [v, i] as const).sort((a, b) => a[0][2] - b[0][2]).forEach(([v, i]) => {
+        ctx.globalAlpha = fade(v[2]);
+        const r = size[i] * (w / 520) * (1 + v[2] * 0.35);
+        if (chief.has(i)) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(v[0], v[1], r + 2, 0, 7); ctx.fill(); }
+        ctx.fillStyle = chief.has(i) ? gold : navy;
+        ctx.beginPath(); ctx.arc(v[0], v[1], r, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now; clock += dt; turn += dt * 0.12;
+      tilt += (aimTilt - tilt) * 0.05; lean += (aimLean - lean) * 0.05;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      if (seen && !stopped && !still.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } else draw();
+    };
+    new ResizeObserver(() => {
+      w = canvas.clientWidth;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = canvas.height = Math.round(w * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }).observe(canvas);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(canvas);
+    still.addEventListener("change", run);
+    canvas.addEventListener("click", () => { stopped = !stopped; run(); });
+    canvas.closest(".hero")!.addEventListener("pointermove", (ev) => {
+      const e = ev as PointerEvent;
+      if (e.pointerType !== "mouse") return;
+      const b = canvas.getBoundingClientRect();
+      aimLean = ((e.clientX - b.left) / b.width - 0.5) * 0.35;
+      aimTilt = -0.32 - ((e.clientY - b.top) / b.height - 0.5) * 0.35;
+    });
+  }
+</script>
