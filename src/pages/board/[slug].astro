@@ -83,7 +83,7 @@ const jsonLd = {
             {d.name}
             {d.nativeName && <span lang="zh">{d.nativeName}</span>}
           </h1>
-          <p class="phead__role">{appts.length ? appts.map((a) => <span><b>{a.role}</b>, <i>{a.journal.title}</i></span>) : <span><b>{d.role}</b></span>}</p>
+          <p class="phead__role">{appts.length ? appts.map((a) => <span><b>{a.role}</b>, <a href={`/directory?journal=${a.journal.key}`}><i>{a.journal.title}</i></a></span>) : <span><b>{d.role}</b></span>}</p>
           <p class="phead__aff">{d.headline ?? d.affiliation}</p>
           {fields.length > 0 && (
             <ul class="tags" aria-label="Research fields">
@@ -139,14 +139,6 @@ const jsonLd = {
           {d.identifiers?.map((id) => <div><dt>{idShort(id.label)}</dt><dd><a href={id.href} rel="noopener">{id.value}</a></dd></div>)}
         </dl>
       </div>
-      {appts.length > 0 && (
-        <div class="box">
-          <h2>{appts.length === 1 ? "Journal" : "Journals"}</h2>
-          <ul class="jroles">
-            {appts.map((a) => <li><a href={`/directory?journal=${a.journal.key}`}><i>{a.journal.title}</i></a><span>{a.role}</span></li>)}
-          </ul>
-        </div>
-      )}
       <div class="box">
         <h2>{main ? "On the same board" : "More from the boards"}</h2>
         <div class="more">{peers.map((s) => <DirectoryRow scholar={s} small journal={main?.journal.key} />)}</div>
