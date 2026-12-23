@@ -2,7 +2,7 @@
 // Home: who edits the Panorama journals. The editors-in-chief first, then
 // each journal's board with its editor-in-chief, then research fields.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BoardNetwork from "../components/BoardNetwork.astro";
+import NetworkGlobe from "../components/NetworkGlobe.astro";
 import Portrait from "../components/Portrait.astro";
 import { getScholars, getBoard, journalAppointments, journalsOf, nameInitials, profileUrl, ALL_JOURNALS } from "../lib/scholars";
 
@@ -68,7 +68,7 @@ const q = (v: string) => `/directory?q=${encodeURIComponent(v)}`;
         {letters.map((l) => (available.has(l) ? <a href={`/directory?letter=${l}`}>{l}</a> : <span class="off" aria-hidden="true">{l}</span>))}
       </nav>
      </div>
-     <BoardNetwork scholars={scholars} />
+     <NetworkGlobe people={scholars.length} chiefs={journals.length} />
     </div>
   </section>
 
